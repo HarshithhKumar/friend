@@ -1,1 +1,229 @@
-# friend
+<div align="center">
+  <img src="public/pullup-mark.svg" width="72" height="72" alt="pullup logo">
+  <br>
+  <img src="public/pullup-banner.svg" alt="pullup — Make it out of the group chat." width="100%">
+
+  <p><strong>Make it out of the group chat.</strong></p>
+  <p>One place to find a time, bring the crew, pick a venue, and keep shared costs clear.</p>
+  <p><strong>Developer:</strong> <a href="https://github.com/HarshithhKumar">Sampangi Harshith Kumar</a></p>
+
+  <p>
+    <img alt="Next.js 16" src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs">
+    <img alt="React 19" src="https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white">
+    <img alt="TypeScript 5" src="https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white">
+    <img alt="Tailwind CSS 4" src="https://img.shields.io/badge/Tailwind_CSS-4-06b6d4?logo=tailwindcss&logoColor=white">
+    <img alt="Prisma 7" src="https://img.shields.io/badge/Prisma-7-2d3748?logo=prisma">
+    <img alt="SQLite and Turso" src="https://img.shields.io/badge/SQLite%20%7C%20Turso-data-24382b">
+  </p>
+</div>
+
+## The problem
+
+Making plans with a group often means juggling chat messages, availability polls, map links, headcounts, and payment reminders across different apps. The details get scattered, someone has to chase replies, and the plan can stall before anyone actually meets.
+
+**pullup brings social scheduling, sports coordination, venue discovery, and shared finances together in one meetup flow.** Create a plan, compare when people can make it, choose a place, and keep the practical details with the group.
+
+## What makes pullup different
+
+pullup is designed around the whole group outing—not just finding an empty calendar slot. It combines recurring availability, group voting, fairness-aware time recommendations, attendance and waitlist handling, venue context, checklists, and a transparent expense ledger in one application.
+
+Recommendations are based on participation and past accommodation—not machine learning. Payments remain external: UPI links can hand off to a payment app, but pullup never initiates or verifies a bank transfer. A map pin is not a venue booking.
+
+## Features
+
+### Plan together
+
+- **Smart availability polling:** Vote Yes, Maybe, or No on candidate meetup times.
+- **Recurring weekly availability:** Save private weekly free-time windows and apply them to a poll when useful.
+- **Fairness-based time recommendations:** Rank slots by participation, with a tie-break that favors people accommodated less often in past confirmed plans.
+- **Automatic meetup confirmation:** Optional confirmation when the attendance threshold is met and joined members have responded.
+- **Private groups and invitations:** Create friend circles, invite people with links, and plan with group members.
+- **Sports and social gatherings:** Coordinate sports sessions, hangouts, and trips through the same planner.
+- **Automatic waitlist promotion:** Promote the next eligible person when a joined attendee leaves, subject to existing expense obligations.
+
+### Choose the details
+
+- **Interactive map and venue discovery:** Search with Google Places when configured, or use the low-volume OpenStreetMap/Nominatim fallback.
+- **Group midpoint recommendations:** Opt-in approximate areas can produce an aggregate midpoint; individual coordinates are not shown to other plan members.
+- **Weather forecasts and backup plans:** Check an on-demand forecast and save a backup time or note.
+- **Shared checklists:** Add, claim, and complete tasks or equipment for the outing.
+
+### Keep costs clear
+
+- **Individual expense tracking:** Record who paid and see each member's shares and balances.
+- **Equal and custom expense splitting:** Split evenly or enter participant-specific amounts; calculations use integer paise.
+- **UPI settlement links:** Hand off to an external payment app where supported.
+- **Receiver-confirmed payments:** A transfer only affects the ledger after the recipient confirms it. Pending payments are not counted as paid.
+
+### Designed for everyday use
+
+- **Persistent light and dark modes:** Follow the system preference on first visit and remember a manually selected theme.
+- **Responsive, Gen Z-inspired interface:** A mobile-friendly layout with contextual, playful microcopy and clear financial and accessibility language.
+- **Authentication and access control:** Existing account flows, private plan access, and server-side membership and owner checks are retained.
+
+## Screenshots
+
+No product screenshots are currently committed. The PNG files in `public/icons/` are application icons, not screenshots; browser and mobile visual capture remains to be done.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  person["Members and organizers"] --> browser["Responsive web app"]
+  browser --> next["Next.js App Router<br/>React UI"]
+  next --> api["Friend and legacy API routes"]
+  api --> auth["Session, validation,<br/>membership and owner checks"]
+  api --> domain["Scheduling, groups,<br/>expenses and settlements"]
+  domain --> prisma["Prisma 7"]
+  prisma --> sqlite["SQLite<br/>local development"]
+  prisma --> turso["Turso / libSQL<br/>hosted deployment"]
+  api --> maps["Google Places / Maps<br/>optional"]
+  api --> osm["OpenStreetMap / Nominatim<br/>low-volume fallback"]
+  api --> weather["Open-Meteo<br/>on-demand forecast"]
+  api -. optional integrations .-> email["Resend notifications"]
+  api -. legacy features .-> billing["Stripe billing"]
+```
+
+### Technology stack
+
+| Area | Technology |
+| --- | --- |
+| Web application | Next.js 16 App Router, React 19, TypeScript |
+| UI | Tailwind CSS 4, Lucide icons, shared light/dark CSS variables |
+| Data access | Prisma 7 |
+| Local database | SQLite |
+| Hosted database option | Turso / libSQL |
+| Authentication | HTTP-only JWT session cookies, bcrypt |
+| Input validation | Zod |
+| Optional location services | Google Maps/Places or OpenStreetMap/Nominatim |
+| Weather | Open-Meteo |
+| Optional email | Resend |
+| Existing legacy billing | Stripe routes and configuration |
+
+### Project structure
+
+```text
+src/
+  app/                    App Router pages and API handlers
+    api/friend/           Meetup, group, availability and expense APIs
+    plans/                Plan dashboard, creation and details
+    groups/               Friend groups and invitations
+    availability/         Recurring weekly availability
+    sports/               Sports-focused planning
+  components/             Navigation, shared UI and plan interactions
+  lib/                    Authentication, validation and domain helpers
+prisma/
+  migrations/             Additive database migration history
+  schema.prisma            Existing and meetup data models
+public/                    Logo, banner, manifest and app icons
+scripts/                   Local setup, migrations, demo and smoke scripts
+tests/                     Automated unit tests
+docs/                      Architecture, testing and validation notes
+.github/workflows/         Continuous integration configuration
+```
+
+## Get started
+
+### Requirements
+
+- Node.js **22.12+ (22.x) or 24 LTS**
+- npm
+- Windows, macOS, or Linux
+
+### Local development
+
+From the project directory:
+
+```bash
+npm run setup
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000). Setup installs the locked dependencies, creates a local `.env` with a random session secret if one does not already exist, and applies local SQLite migrations. Existing `.env` files and database records are preserved.
+
+To install dependencies without running the setup helper, copy `.env.example` to `.env`, set a unique `JWT_SECRET`, then run:
+
+```bash
+npm ci
+npm run db:deploy
+npm run dev
+```
+
+Optional local sample data can be added with `npm run friend:demo`. Do not run demo or destructive legacy seeds against a hosted or real database.
+
+### Environment variables
+
+Use `.env.example` as the safe local template. Keep real credentials in an untracked `.env` or your hosting provider's secret manager.
+
+| Variable | Required when | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` | Always | Local `file:./dev.db`, or a hosted `libsql://...` URL. |
+| `JWT_SECRET` | Production | Long, unique random signing secret; local setup generates one. |
+| `TURSO_AUTH_TOKEN` | Hosted Turso/libSQL | Database authentication token. |
+| `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | Optional | Browser Maps and Places features; restrict by allowed website origins. |
+| `GOOGLE_MAPS_API_KEY` | Optional | Server-side Places access; restrict independently. |
+| `NEXT_PUBLIC_GOOGLE_MAPS_MAP_ID` | Optional | Google map styling and capabilities. |
+| `APP_URL` or `NEXT_PUBLIC_APP_URL` | Optional | Public application origin for email links. |
+| `RESEND_API_KEY` | Optional | Email notifications when configured. |
+| `NOTIFICATION_EMAIL_FROM` | Optional | Verified sender identity for email notifications. |
+
+Legacy sports billing has additional Stripe settings; they are not required for the meetup planner. Consult [DEPLOYMENT.md](DEPLOYMENT.md) before configuring any hosted integration. Never place server secrets in `NEXT_PUBLIC_*` variables.
+
+## Testing
+
+Run the project validation suite:
+
+```bash
+npm run check
+```
+
+This runs TypeScript checking, ESLint, unit tests, and a production build. Release-preparation results are recorded below; the full command was not rerun after the focused lint fixes.
+
+For HTTP integration checks, start a production build against a **disposable local SQLite database** and use a second terminal:
+
+```bash
+npm run start
+# In a second terminal:
+npm run test:smoke
+```
+
+The smoke script creates disposable account and plan fixtures in that database. Do not point it at production or data you need to keep. The last documented local smoke run covered **55 HTTP checks**; browser-based desktop/mobile acceptance remains outstanding.
+
+| Validation | Result |
+| --- | --- |
+| `npm run check` | Invoked once; TypeScript passed, then ESLint stopped on three diagnostics. Those sites were fixed and focused ESLint passed; the full command was not rerun. |
+| Unit tests | 29 passed |
+| Production build | Passed |
+| Local HTTP smoke suite | 55 checks passed in the documented local run; not part of `npm run check` |
+| Browser/mobile acceptance, live Maps, hosted database and deployment | Pending |
+
+See [docs/FRIEND_TESTING.md](docs/FRIEND_TESTING.md) and [docs/VALIDATION_REPORT.md](docs/VALIDATION_REPORT.md) for the documented test scope and limitations.
+
+## Deployment
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for provider-specific instructions. A production setup needs:
+
+1. A persistent hosted database such as Turso/libSQL; a serverless local SQLite file is not persistent.
+2. Production `DATABASE_URL`, `TURSO_AUTH_TOKEN` when using Turso, and a unique `JWT_SECRET`.
+3. Additive migrations applied with `npm run db:deploy` before serving traffic.
+4. Optional, correctly restricted Maps/Places keys, with provider quotas and budget alerts.
+5. A preview deployment, two-account flow testing, monitoring, database backup/restore checks, and an HTTPS domain.
+
+The application has **not** been deployed or verified against a hosted database. Venue pins do not reserve facilities, UPI transfers are external and unverified by the application, and weather data is fetched on demand.
+
+## Roadmap
+
+- Complete real-browser and mobile acceptance testing.
+- Confirm upstream source redistribution rights and project licensing before public release.
+- Configure and validate production database, maps provider, quotas, monitoring, and backups.
+- Add distributed rate limiting suitable for multiple server instances.
+- Decide on notification/reminder behavior and implement only with appropriate opt-in.
+- Define privacy, retention, export, and account-deletion policies before broad public launch.
+
+## Developer and acknowledgments
+
+**Sampangi Harshith Kumar** · [GitHub profile](https://github.com/HarshithhKumar) · [pullup repository](https://github.com/HarshithhKumar/friend)
+
+The existing application foundation includes source from [PlayUp](https://github.com/JMCruzpersonal850/PlayUp-app). Its README states MIT, but the upstream repository currently has no root license file and GitHub reports no recognized license metadata. The redistribution grant is therefore **not independently verified**. Do not distribute the derived source until the rights holder or authoritative license text confirms permission. No license has been invented or substituted; details are recorded in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Availability and sports workflows were also informed by [Overlap](https://github.com/RedLegDev/overlap) and [Offside](https://github.com/RishabhKumar124/offside), which are acknowledged as references in the notices file. Maps, place search, and weather are subject to their providers' terms and attribution requirements.

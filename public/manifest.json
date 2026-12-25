@@ -1,0 +1,18 @@
+{
+  "name": "pullup \u2014 Make it out of the group chat.",
+  "short_name": "pullup",
+  "description": "Less yapping. More linking.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5F4ED",
+  "theme_color": "#F5F4ED",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/pullup-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-labelledby="title">
+  <title id="title">pullup</title>
+  <rect x="1" y="1" width="46" height="46" rx="13" fill="#24382B"/>
+  <path d="M13 37V14h10a8 8 0 1 1 0 16h-5" fill="none" stroke="#D3F153" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+  <path d="M32 23V10m0 0-5 5m5-5 5 5" fill="none" stroke="#D3F153" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.5"/>
+</svg>
