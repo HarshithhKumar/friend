@@ -214,16 +214,26 @@ The application has **not** been deployed or verified against a hosted database.
 ## Roadmap
 
 - Complete real-browser and mobile acceptance testing.
-- Confirm upstream source redistribution rights and project licensing before public release.
 - Configure and validate production database, maps provider, quotas, monitoring, and backups.
+- Resolve the documented high-severity Prisma dependency findings before production deployment.
 - Add distributed rate limiting suitable for multiple server instances.
 - Decide on notification/reminder behavior and implement only with appropriate opt-in.
 - Define privacy, retention, export, and account-deletion policies before broad public launch.
+
+## Source licensing and production security
+
+The upstream PlayUp README declares **MIT** in its `License` section. GitHub's [licensing guidance](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository) acknowledges README-based license information and recommends including a license file. The source URL, attribution, available MIT terms, and the absence of an upstream copyright holder/year are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). This third-party declaration does not license original pullup contributions or the repository as a whole.
+
+Source publication and production deployment are separate decisions. The last production dependency audit, on **2026-12-26**, reported four high-severity Prisma-toolchain package findings and no critical findings:
+
+- `prisma` 7.10.1 and `@prisma/config`: high-severity findings in the Prisma 7 toolchain.
+- `effect` versions `<=3.22.0`: high severity, [GHSA-7589-6fvf-x4pw](https://github.com/advisories/GHSA-7589-6fvf-x4pw).
+- `mysql2` versions `<=3.24.6`: high severity, [GHSA-f763-mv98-7rv9](https://github.com/advisories/GHSA-f763-mv98-7rv9).
+
+npm's available remediation path requires Prisma 8.0.1, a major upgrade that has not been applied. Do not treat source publication as production approval; resolve or explicitly review these findings before deployment.
 
 ## Developer and acknowledgments
 
 **Sampangi Harshith Kumar** · [GitHub profile](https://github.com/HarshithhKumar) · [pullup repository](https://github.com/HarshithhKumar/friend)
 
-The existing application foundation includes source from [PlayUp](https://github.com/JMCruzpersonal850/PlayUp-app). Its README states MIT, but the upstream repository currently has no root license file and GitHub reports no recognized license metadata. The redistribution grant is therefore **not independently verified**. Do not distribute the derived source until the rights holder or authoritative license text confirms permission. No license has been invented or substituted; details are recorded in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
-Availability and sports workflows were also informed by [Overlap](https://github.com/RedLegDev/overlap) and [Offside](https://github.com/RishabhKumar124/offside), which are acknowledged as references in the notices file. Maps, place search, and weather are subject to their providers' terms and attribution requirements.
+The project combines meetup scheduling, sports coordination, venue discovery, and shared finances. PlayUp source attribution and the upstream MIT declaration are retained in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Availability and sports workflows also drew on Overlap and Offside as design references; their source trees were not copied wholesale. Maps, place search, and weather are subject to their providers' terms and attribution requirements.
