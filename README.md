@@ -1,10 +1,10 @@
 <div align="center">
-  <img src="public/pullup-mark.svg" width="72" height="72" alt="pullup logo">
-  <br>
   <img src="public/pullup-banner.svg" alt="pullup — Make it out of the group chat." width="100%">
 
-  <p><strong>Make it out of the group chat.</strong></p>
-  <p>One place to find a time, bring the crew, pick a venue, and keep shared costs clear.</p>
+  <h1>pullup</h1>
+  <p><strong>Your group chat isn't a planning tool. PullUp is.</strong></p>
+  <p>Find a time that works. Get the crew together. Pick a spot. Settle up without the awkward reminders.</p>
+  <p><a href="#how-it-works">How it works</a> · <a href="#features">Features</a> · <a href="#get-started">Run locally</a> · <a href="#architecture">Architecture</a></p>
   <p><strong>Developer:</strong> <a href="https://github.com/HarshithhKumar">Sampangi Harshith Kumar</a></p>
 
   <p>
@@ -19,15 +19,25 @@
 
 ## The problem
 
-Making plans with a group often means juggling chat messages, availability polls, map links, headcounts, and payment reminders across different apps. The details get scattered, someone has to chase replies, and the plan can stall before anyone actually meets.
+Every group chat has that one plan that never makes it out of the chat. Someone has work. Someone forgets to vote. Someone drops out. Then there is the eternal question: who owes whom?
 
-**pullup brings social scheduling, sports coordination, venue discovery, and shared finances together in one meetup flow.** Create a plan, compare when people can make it, choose a place, and keep the practical details with the group.
+**PullUp is a full-stack social meetup planner that brings the entire outing into one place** — availability, scheduling, venues, sports rosters, checklists and shared expenses. Less yapping. More linking.
+
+Built for friend groups, pickup sports, college meetups and weekend plans.
 
 ## What makes pullup different
 
 pullup is designed around the whole group outing—not just finding an empty calendar slot. It combines recurring availability, group voting, fairness-aware time recommendations, attendance and waitlist handling, venue context, checklists, and a transparent expense ledger in one application.
 
 Recommendations are based on participation and past accommodation—not machine learning. Payments remain external: UPI links can hand off to a payment app, but pullup never initiates or verifies a bank transfer. A map pin is not a venue booking.
+
+## How it works
+
+1. **Assemble the crew.** Create a group and invite friends using a shareable link.
+2. **Cook up a plan.** Set candidate times, an activity and an attendance goal.
+3. **Find the overlap.** Vote on availability and compare participation-ranked, fairness-aware time slots.
+4. **Lock it in.** Confirm a time, pick a venue, manage RSVPs and coordinate essentials.
+5. **Settle up.** Add individual expenses, split costs and confirm settlements.
 
 ## Features
 
@@ -60,10 +70,6 @@ Recommendations are based on participation and past accommodation—not machine 
 - **Persistent light and dark modes:** Follow the system preference on first visit and remember a manually selected theme.
 - **Responsive, Gen Z-inspired interface:** A mobile-friendly layout with contextual, playful microcopy and clear financial and accessibility language.
 - **Authentication and access control:** Existing account flows, private plan access, and server-side membership and owner checks are retained.
-
-## Screenshots
-
-No product screenshots are currently committed. The PNG files in `public/icons/` are application icons, not screenshots; browser and mobile visual capture remains to be done.
 
 ## Architecture
 
@@ -132,9 +138,9 @@ docs/                      Architecture, testing and validation notes
 
 ### Local development
 
-From the project directory:
-
 ```bash
+git clone https://github.com/HarshithhKumar/friend.git
+cd friend
 npm run setup
 npm run dev
 ```
@@ -177,7 +183,7 @@ Run the project validation suite:
 npm run check
 ```
 
-This runs TypeScript checking, ESLint, unit tests, and a production build. Release-preparation results are recorded below; the full command was not rerun after the focused lint fixes.
+This runs TypeScript checking, ESLint, unit tests and a production build. The latest reported local release check passed after compatible dependency security updates (commit `d3e90e8`).
 
 For HTTP integration checks, start a production build against a **disposable local SQLite database** and use a second terminal:
 
@@ -191,13 +197,15 @@ The smoke script creates disposable account and plan fixtures in that database. 
 
 | Validation | Result |
 | --- | --- |
-| `npm run check` | Invoked once; TypeScript passed, then ESLint stopped on three diagnostics. Those sites were fixed and focused ESLint passed; the full command was not rerun. |
-| Unit tests | 29 passed |
+| TypeScript | Passed |
+| ESLint | Passed — one warning, no errors |
+| Unit tests | 29/29 passed |
 | Production build | Passed |
+| `npm run check` | Passed on the dependency-updated local checkout |
 | Local HTTP smoke suite | 55 checks passed in the documented local run; not part of `npm run check` |
 | Browser/mobile acceptance, live Maps, hosted database and deployment | Pending |
 
-See [docs/FRIEND_TESTING.md](docs/FRIEND_TESTING.md) and [docs/VALIDATION_REPORT.md](docs/VALIDATION_REPORT.md) for the documented test scope and limitations.
+See [docs/FRIEND_TESTING.md](docs/FRIEND_TESTING.md) and [docs/VALIDATION_REPORT.md](docs/VALIDATION_REPORT.md) for earlier documented test scope and limitations. The final publication changed documentation only; the application checks were not rerun for that commit.
 
 ## Deployment
 
@@ -213,7 +221,8 @@ The application has **not** been deployed or verified against a hosted database.
 
 ## Roadmap
 
-- Complete real-browser and mobile acceptance testing.
+- Complete real-browser and mobile acceptance testing and capture actual product screenshots.
+- Add a live demo link after a successful hosted deployment.
 - Configure and validate production database, maps provider, quotas, monitoring, and backups.
 - Resolve the documented high-severity Prisma dependency findings before production deployment.
 - Add distributed rate limiting suitable for multiple server instances.
@@ -230,7 +239,7 @@ Source publication and production deployment are separate decisions. The last pr
 - `effect` versions `<=3.22.0`: high severity, [GHSA-7589-6fvf-x4pw](https://github.com/advisories/GHSA-7589-6fvf-x4pw).
 - `mysql2` versions `<=3.24.6`: high severity, [GHSA-f763-mv98-7rv9](https://github.com/advisories/GHSA-f763-mv98-7rv9).
 
-npm's available remediation path requires Prisma 8.0.1, a major upgrade that has not been applied. Do not treat source publication as production approval; resolve or explicitly review these findings before deployment.
+The subsequent targeted review identified two underlying advisories in the Prisma toolchain; the parent packages are also counted in the dependency findings. PullUp uses SQLite/Turso rather than MySQL, and no direct application request path using the affected Effect decoding was identified. This does not remove the findings. npm's suggested Prisma 8.0.1 upgrade has not been applied or validated. Do not treat source publication as production approval; resolve or explicitly review these findings before deployment.
 
 ## Developer and acknowledgments
 
