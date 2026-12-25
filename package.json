@@ -23,9 +23,9 @@
   },
   "dependencies": {
     "@libsql/client": "^0.17.4",
-    "@prisma/adapter-better-sqlite3": "^7.8.0",
-    "@prisma/adapter-libsql": "^7.10.0",
-    "@prisma/client": "^7.8.0",
+    "@prisma/adapter-better-sqlite3": "^7.10.1",
+    "@prisma/adapter-libsql": "^7.10.1",
+    "@prisma/client": "^7.10.1",
     "@vis.gl/react-google-maps": "^1.9.0",
     "bcryptjs": "^3.0.3",
     "better-sqlite3": "^12.11.1",
@@ -33,11 +33,11 @@
     "dotenv": "^17.4.2",
     "jose": "^6.2.3",
     "lucide-react": "^1.21.0",
-    "next": "16.2.9",
-    "prisma": "^7.8.0",
+    "next": "16.5.3",
+    "prisma": "^7.10.1",
     "react": "19.2.4",
     "react-dom": "19.2.4",
-    "zod": "^4.4.3"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -47,7 +47,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.2.9",
+    "eslint-config-next": "16.5.3",
     "tailwindcss": "^4",
     "tsx": "^4.22.4",
     "typescript": "^5"
@@ -55,9 +55,9 @@
   "allowScripts": {
     "better-sqlite3@12.11.1": true,
     "esbuild@0.28.1": true,
-    "prisma@7.8.0": true,
-    "@prisma/engines@7.8.0": true,
-    "sharp@0.34.5": true,
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true,
+    "sharp@0.35.6": true,
     "unrs-resolver@1.12.2": true
   },
   "description": "Plan social meetups, coordinate sports, discover venues, and split group expenses with pullup.",
