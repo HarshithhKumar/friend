@@ -1,0 +1,42 @@
+name: friend CI
+on:
+  push:
+    branches: [main, 'feature/**', 'develop']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: file:./ci.db
+      JWT_SECRET: friend-ci-not-for-production-0123456789abcdef
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run db:deploy
+      - run: python3 scripts/test-migrations.py
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: Multi-account HTTP smoke test
+        run: |
+          npm run start -- --port=3000 --hostname=127.0.0.1 > server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do
+            if curl -fs http://127.0.0.1:3000/api/health; then break; fi
+            sleep 1
+          done
+          SMOKE_BASE_URL=http://127.0.0.1:3000 npm run test:smoke || { cat server.log; exit 1; }

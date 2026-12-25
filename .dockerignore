@@ -1,0 +1,14 @@
+.git
+.github
+node_modules
+.next
+src/generated
+.env
+.env.*
+!.env.example
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+npm-debug.log*
+coverage

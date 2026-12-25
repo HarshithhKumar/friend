@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title description">
+  <title id="title">pullup</title>
+  <desc id="description">Make it out of the group chat.</desc>
+  <rect width="1200" height="420" rx="28" fill="#24382B"/>
+  <circle cx="1020" cy="68" r="220" fill="#D3F153" opacity=".08"/>
+  <circle cx="1110" cy="365" r="160" fill="#D3F153" opacity=".07"/>
+  <rect x="76" y="106" width="124" height="124" rx="32" fill="#D3F153"/>
+  <path d="M111 207v-78h34a27 27 0 1 1 0 54h-17m58-34v-42m0 0-16 16m16-16 16 16" fill="none" stroke="#24382B" stroke-linecap="round" stroke-linejoin="round" stroke-width="9"/>
+  <text x="236" y="190" fill="#F5F4ED" font-family="Inter, Geist, Arial, sans-serif" font-size="94" font-weight="750" letter-spacing="-5">pullup</text>
+  <text x="242" y="260" fill="#D3F153" font-family="Inter, Geist, Arial, sans-serif" font-size="31" font-weight="650">Make it out of the group chat.</text>
+  <text x="242" y="315" fill="#F5F4ED" opacity=".72" font-family="Inter, Geist, Arial, sans-serif" font-size="21">Find a time · Pick a place · Bring your circle · Split the cost</text>
+  <path d="M984 260h104m-52-52v104m-37-89 74 74m0-74-74 74" fill="none" stroke="#D3F153" stroke-linecap="round" stroke-width="3" opacity=".55"/>
+</svg>
