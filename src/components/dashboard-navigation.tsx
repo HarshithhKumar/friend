@@ -6,6 +6,9 @@ import {
   CalendarDays,
   CircleUserRound,
   Clock3,
+  Compass,
+  ReceiptIndianRupee,
+  CheckSquare,
   Plus,
   Trophy,
   Users,
@@ -15,10 +18,13 @@ import { PullUpLogo } from "./pullup-logo";
 import { ThemeToggle } from "./theme-toggle";
 
 const links = [
-  { href: "/plans", label: "My plans", icon: CalendarDays },
-  { href: "/groups", label: "The gang", icon: Users },
-  { href: "/availability", label: "Availability", icon: Clock3 },
+  { href: "/plans", label: "Plans", icon: CalendarDays },
+  { href: "/availability", label: "Vote", icon: Clock3 },
+  { href: "/groups", label: "Groups", icon: Users },
   { href: "/sports", label: "Sports", icon: Trophy },
+  { href: "/discover", label: "Explore", icon: Compass },
+  { href: "/pro", label: "Expenses", icon: ReceiptIndianRupee },
+  { href: "/checklist", label: "Checklist", icon: CheckSquare },
 ];
 
 function NavigationLinks({ pathname }: { pathname: string }) {
@@ -92,6 +98,10 @@ export function DashboardNavigation({ user }: { user: SessionUser }) {
         </Link>
         <div className="flex items-center gap-2">
           <ThemeToggle />
+          <Link href="/plans/new" aria-label="Create a plan" className="friend-btn friend-btn-primary px-3 py-2 text-xs">
+            <Plus aria-hidden="true" className="h-4 w-4" />
+            <span className="hidden sm:inline">New plan</span>
+          </Link>
           <Link
             href="/account"
             className="max-w-[35vw] truncate text-sm font-medium text-[#526455]"
@@ -101,31 +111,7 @@ export function DashboardNavigation({ user }: { user: SessionUser }) {
         </div>
       </header>
       <nav aria-label="Mobile navigation" className="dashboard-mobile-nav">
-        {links.slice(0, 2).map(({ href, label, icon: Icon }) => {
-          const active = pathname === href || pathname.startsWith(`${href}/`);
-          return (
-            <Link
-              key={href}
-              href={href}
-              aria-current={active ? "page" : undefined}
-              className={`flex min-w-0 flex-col items-center gap-1 py-1 text-[10px] font-semibold ${active ? "text-[#24382B]" : "text-[#69766A]"}`}
-            >
-              <Icon aria-hidden="true" className="h-5 w-5" />
-              <span className="truncate">{label}</span>
-            </Link>
-          );
-        })}
-        <Link
-          href="/plans/new"
-          aria-label="Create a plan"
-          className="flex flex-col items-center gap-1 py-1 text-[10px] font-semibold text-[#24382B]"
-        >
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#D3F153]">
-            <Plus aria-hidden="true" className="h-4 w-4" />
-          </span>
-          Create
-        </Link>
-        {links.slice(2).map(({ href, label, icon: Icon }) => {
+        {[links[0], links[1], links[2], links[4], { href: "/account", label: "Account", icon: CircleUserRound }].map(({ href, label, icon: Icon }) => {
           const active = pathname === href || pathname.startsWith(`${href}/`);
           return (
             <Link

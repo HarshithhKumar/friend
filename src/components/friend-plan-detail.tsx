@@ -20,7 +20,6 @@ import {
 } from "lucide-react";
 import {
   FriendShell,
-  FriendTitle,
   FriendButton,
   CopyLink,
   INR,
@@ -158,7 +157,13 @@ export function FriendPlanDetail({ id }: { id: string }) {
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
-    [tab, setTab] = useState<Tab>("time");
+    [tab, setTab] = useState<Tab>(() => {
+      if (typeof window === "undefined") return "time";
+      const requestedTab = new URLSearchParams(window.location.search).get("tab");
+      return requestedTab === "time" || requestedTab === "place" || requestedTab === "money" || requestedTab === "checklist"
+        ? requestedTab
+        : "time";
+    });
   const [votes, setVotes] = useState<Record<string, "YES" | "MAYBE" | "NO">>(
     {},
   );
@@ -361,33 +366,16 @@ export function FriendPlanDetail({ id }: { id: string }) {
       >
         <ArrowLeft className="h-4 w-4" /> All plans
       </Link>
-      <FriendTitle
-        eyebrow={
-          plan.kind === "SPORTS"
-            ? "🏸 Sport session"
-            : plan.kind === "TRIP"
-              ? "✈️ Trip"
-              : "🎉 Friends meetup"
-        }
-        title={plan.title}
-        description={
-          plan.description || "Find the best time and place for your crew."
-        }
-        action={
-          <span
-            className={cx(
-              "friend-chip",
-              plan.status === "CONFIRMED" && "friend-chip-green",
-            )}
-          >
-            {plan.status === "CONFIRMED"
-              ? "WE ARE SO BACK."
-              : plan.status === "POLLING"
-                ? "● Voting open"
-                : "✕ Cancelled"}
-          </span>
-        }
-      />
+      <div className="pullup-page-heading">
+        <div>
+          <p>{plan.kind === "SPORTS" ? "04 / CONFIRMED PLAN" : "04 / PLAN DETAIL"}</p>
+          <h1>{plan.title}</h1>
+          <span>{plan.description || "Find the best time and place for your crew."}</span>
+        </div>
+        <span className={cx("friend-chip", plan.status === "CONFIRMED" && "friend-chip-green")}>
+          {plan.status === "CONFIRMED" ? "CONFIRMED" : plan.status === "POLLING" ? "● Voting open" : "Cancelled"}
+        </span>
+      </div>
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <span className="friend-chip">
           <Users className="mr-1 inline h-3.5 w-3.5" />
@@ -429,7 +417,7 @@ export function FriendPlanDetail({ id }: { id: string }) {
       {notice && <div className="friend-notice mb-5">{notice}</div>}
       <div className="grid gap-5 lg:grid-cols-[1fr_300px]">
         <div className="min-w-0">
-          <div className="mb-5 flex gap-2 overflow-x-auto pb-1">
+          <div className="pullup-plan-tabs mb-5 flex gap-2 overflow-x-auto pb-1">
             {tabs.map(({ id: tabId, name, icon: Icon }) => (
               <button
                 key={tabId}
@@ -1262,9 +1250,9 @@ function MoneyPanel({
     }
   }
   return (
-    <div className="space-y-5">
+    <div className="pullup-money-panel space-y-5">
       <div>
-        <h2 className="text-xl font-bold text-white">Financial damage</h2>
+        <h2 className="text-xl font-bold text-white">Financial damage.</h2>
         <p className="mt-1 text-sm text-slate-400">
           Shared costs, clear balances and no mystery math.
         </p>

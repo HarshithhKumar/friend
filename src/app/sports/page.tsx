@@ -11,7 +11,6 @@ import {
 } from "lucide-react";
 import {
   FriendShell,
-  FriendTitle,
   FriendLink,
   dateTime,
   requestJSON,
@@ -55,19 +54,16 @@ export default function Sports() {
 
   return (
     <FriendShell>
-      <FriendTitle
-        eyebrow="Play together"
-        title="Make game day easy."
-        description="Get your crew on the same field, court or course. Your sports plans and their details live together here."
-        action={
-          !unauthenticated && (
-            <FriendLink href="/plans/new">
-              <Plus aria-hidden="true" className="h-4 w-4" />
-              Host a game
-            </FriendLink>
-          )
-        }
-      />
+      <div className="pullup-page-heading">
+        <div>
+          <p>06 / PICKUP SPORTS</p>
+          <h1>Get a game going.</h1>
+          <span>Fill the roster, hit the minimum, and actually play.</span>
+        </div>
+        {!unauthenticated && (
+          <FriendLink href="/plans/new"><Plus aria-hidden="true" className="h-4 w-4" /> Host a game</FriendLink>
+        )}
+      </div>
       {unauthenticated ? (
         <section className="friend-card mx-auto max-w-xl p-7 text-center sm:p-10">
           <Trophy aria-hidden="true" className="mx-auto h-9 w-9" />

@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import {
   FriendShell,
-  FriendTitle,
   FriendButton,
   requestJSON,
   RequestError,
@@ -117,11 +116,13 @@ export default function NewPlan() {
       >
         <ArrowLeft className="h-4 w-4" /> My plans
       </Link>
-      <FriendTitle
-        eyebrow="Step one · the fun part"
-        title="Cook up a plan"
-        description="Pick a flexible time window. We'll generate options for everyone to vote on."
-      />
+      <div className="pullup-page-heading">
+        <div>
+          <p>02 / NEW PLAN</p>
+          <h1>Cook up a plan.</h1>
+          <span>Start with the basics. Your friends can vote on the rest.</span>
+        </div>
+      </div>
       {checkingAccess ? (
         <div className="friend-card mx-auto max-w-4xl p-8 text-sm text-slate-400">
           Getting your plan space ready…
@@ -145,7 +146,7 @@ export default function NewPlan() {
       ) : (
       <form
         onSubmit={submit}
-        className="mx-auto grid max-w-4xl gap-6 lg:grid-cols-[1.5fr_0.8fr]"
+        className="pullup-plan-form mx-auto grid max-w-4xl gap-6 max-md:w-full max-md:max-w-none max-md:grid-cols-1 lg:grid-cols-[1.5fr_0.8fr]"
       >
         <div className="friend-card space-y-6 p-6 sm:p-8">
           <div>

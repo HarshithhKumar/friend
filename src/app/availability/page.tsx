@@ -4,7 +4,6 @@ import Link from "next/link";
 import { Check, Clock3, Plus, Trash2 } from "lucide-react";
 import {
   FriendShell,
-  FriendTitle,
   FriendButton,
   requestJSON,
   RequestError,
@@ -136,11 +135,13 @@ export default function Availability() {
 
   return (
     <FriendShell>
-      <FriendTitle
-        eyebrow="Your schedule"
-        title="Set your usual free time."
-        description="Select the hours that usually work. You can still edit precise start and end times below."
-      />
+      <div className="pullup-page-heading">
+        <div>
+          <p>03 / AVAILABILITY</p>
+          <h1>Find the overlap.</h1>
+          <span>Select the hours that usually work. Precise windows stay editable.</span>
+        </div>
+      </div>
       {unauthenticated ? (
         <section className="friend-card mx-auto max-w-xl p-7 text-center">
           <Clock3 aria-hidden="true" className="mx-auto h-9 w-9" />

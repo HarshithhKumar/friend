@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { ProClient } from "@/components/pro-client";
-import { PageShell, SectionHeading } from "@/components/ui";
+import { PageShell } from "@/components/ui";
 import { isActivePro, requireActiveUser } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
 import { getPlanDisplay, isStripeConfigured } from "@/lib/stripe";
@@ -15,11 +15,13 @@ export default async function ProPage() {
 
   return (
     <PageShell>
-      <SectionHeading
-        eyebrow="Membership"
-        title="pullup Pro Host"
-        description="Free for players, forever. Upgrade when you want to host games and run rosters, teams, waitlists, and game day."
-      />
+      <div className="pullup-page-heading">
+        <div>
+          <p>08 / PULLUP MEMBERSHIP</p>
+          <h1>Host better game days.</h1>
+          <span>Run rosters, teams, waitlists, and game day. Players stay free.</span>
+        </div>
+      </div>
       <ProClient
         isPro={pro}
         stripeConfigured={isStripeConfigured()}
