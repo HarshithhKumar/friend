@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
@@ -10,7 +11,6 @@ import {
 } from "lucide-react";
 import {
   FriendShell,
-  FriendTitle,
   FriendLink,
   FriendStat,
   dateTime,
@@ -41,8 +41,17 @@ function PlanCard({ plan }: { plan: Plan }) {
   return (
     <Link
       href={`/plans/${plan.id}`}
-      className="friend-card group block p-4 transition-colors hover:border-[#24382B]/35 sm:p-5"
+      className="friend-card pullup-plan-card group block p-4 transition-colors hover:border-[#24382B]/35 sm:p-5"
     >
+      {plan.status === "CONFIRMED" && (
+        <Image
+          className="pullup-plan-photo"
+          src="/pullup-ui-v2/lifestyle-football.png"
+          alt=""
+          width={446}
+          height={210}
+        />
+      )}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="friend-chip">{plan.kind.toLowerCase()}</span>
         <span
@@ -131,18 +140,18 @@ export default function Plans() {
 
   return (
     <FriendShell>
-      <FriendTitle
-        eyebrow="Your plans"
-        title="What’s the move?"
-        description="A clear view of what’s coming up and where your group still needs to decide."
-        action={
-          !unauthenticated && (
-            <FriendLink href="/plans/new">
-              <Plus aria-hidden="true" className="h-4 w-4" /> Cook up a plan
-            </FriendLink>
-          )
-        }
-      />
+      <div className="pullup-dashboard-heading">
+        <div>
+          <p>01 / THE OFFLINE CLUB</p>
+          <h1>What’s the move?</h1>
+          <span>Your plans, the gang, and everything in between.</span>
+        </div>
+        {!unauthenticated && (
+          <FriendLink href="/plans/new">
+            <Plus aria-hidden="true" className="h-4 w-4" /> Cook up a plan
+          </FriendLink>
+        )}
+      </div>
 
       {unauthenticated ? (
         <section className="friend-card mx-auto max-w-xl p-7 text-center sm:p-10">

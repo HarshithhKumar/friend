@@ -60,7 +60,7 @@ try {
   const health = await guest.request("/api/health");
   assert.equal(health.status, "ok");
   assert.equal(health.database, "sqlite", "Use a disposable local SQLite database.");
-  assert.match(await guest.request("/"), /Make plans/);
+  assert.match(await guest.request("/"), /<h1>Make it out/);
   await guest.request("/api/friend/plans", "GET", undefined, 401);
   const [aid, bid, cid] = [
     await a.register("Aarav"),

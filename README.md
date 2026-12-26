@@ -17,6 +17,12 @@
   </p>
 </div>
 
+## PullUp UI 2.0
+
+The redesigned landing page lets you try a group vote before you sign in. Responsive layouts carry the same design through sign-in, groups, availability, and plan creation. Light and dark themes are supported, and the landing page respects reduced-motion preferences.
+
+Open a plan to switch between time, place, money, and checklist tabs. The Money tab shows each person's share, payments, and remaining balance. A payment changes the balance only after the recipient confirms it. The new Checklist page links directly to each plan's tasks.
+
 ## The problem
 
 Every group chat has that one plan that never makes it out of the chat. Someone has work. Someone forgets to vote. Someone drops out. Then there is the eternal question: who owes whom?

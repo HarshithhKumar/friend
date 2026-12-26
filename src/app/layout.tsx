@@ -31,7 +31,7 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(()=>{let t;try{const s=localStorage.getItem("pullup-theme");t=s==="light"||s==="dark"?s:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch{t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t;const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"#141D17":"#F5F4ED"})()`,
+            __html: `(()=>{let t;try{const s=localStorage.getItem("pullup-theme");t=s==="light"||s==="dark"?s:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch{t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t;let m;try{m=localStorage.getItem("pullup-motion")}catch{}document.documentElement.dataset.motion=m==="reduce"?"reduce":"standard";const c=document.querySelector('meta[name="theme-color"]');if(c)c.content=t==="dark"?"#141D17":"#F5F4ED"})()`,
           }}
         />
       </head>
@@ -47,11 +47,11 @@ async function RootContent({ children }: { children: React.ReactNode }) {
   return (
     <div className={user ? "dashboard-layout" : "min-h-screen"}>
       <Navbar user={user} />
-      <div className={user ? "dashboard-main" : "min-h-[calc(100vh-64px)]"}>
+      <div className={user ? "dashboard-main max-md:ml-0 max-md:w-full" : "min-h-[calc(100vh-64px)]"}>
         <main className="dashboard-content min-h-[calc(100vh-120px)]">
           {children}
         </main>
-        <Footer />
+        {!user && <Footer />}
       </div>
     </div>
   );

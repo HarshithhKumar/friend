@@ -4,7 +4,6 @@ import Link from "next/link";
 import { ArrowRight, Plus, Users } from "lucide-react";
 import {
   FriendShell,
-  FriendTitle,
   FriendButton,
   CopyLink,
   requestJSON,
@@ -100,11 +99,13 @@ export default function Groups() {
 
   return (
     <FriendShell>
-      <FriendTitle
-        eyebrow="Your people"
-        title="The gang"
-        description="Keep your crews together, share a private invite and start plans with everyone in the group."
-      />
+      <div className="pullup-page-heading">
+        <div>
+          <p>05 / FRIEND GROUPS</p>
+          <h1>The gang.</h1>
+          <span>Keep your regulars close and start the next plan faster.</span>
+        </div>
+      </div>
       {unauthenticated ? (
         <section className="friend-card mx-auto max-w-xl p-7 text-center sm:p-10">
           <Users aria-hidden="true" className="mx-auto h-9 w-9" />
