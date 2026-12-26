@@ -4,7 +4,7 @@
   <h1>pullup</h1>
   <p><strong>Your group chat isn't a planning tool. PullUp is.</strong></p>
   <p>Find a time that works. Get the crew together. Pick a spot. Settle up without the awkward reminders.</p>
-  <p><a href="#how-it-works">How it works</a> · <a href="#features">Features</a> · <a href="#get-started">Run locally</a> · <a href="#architecture">Architecture</a></p>
+  <p><a href="https://pullip.vercel.app/"><strong>Hosted test demo</strong></a> · <a href="#how-it-works">How it works</a> · <a href="#features">Features</a> · <a href="#get-started">Run locally</a> · <a href="#architecture">Architecture</a></p>
   <p><strong>Developer:</strong> <a href="https://github.com/HarshithhKumar">Sampangi Harshith Kumar</a></p>
 
   <p>
@@ -24,6 +24,24 @@ Every group chat has that one plan that never makes it out of the chat. Someone 
 **PullUp is a full-stack social meetup planner that brings the entire outing into one place** — availability, scheduling, venues, sports rosters, checklists and shared expenses. Less yapping. More linking.
 
 Built for friend groups, pickup sports, college meetups and weekend plans.
+
+### Real problems, practical solutions
+
+| The problem | How pullup helps |
+| --- | --- |
+| Different work, college and personal schedules | Availability polls rank common meeting times. |
+| Filling the same poll every week | Save recurring free-time windows once and reuse them. |
+| Endless group-chat debates about when to meet | Fairness-aware recommendations account for past accommodation. |
+| “I'll come if everyone else comes” | Optional automatic confirmation once the attendance threshold and response conditions are met. |
+| Last-minute dropouts and missing players | Capacity limits, RSVPs and automatic eligible waitlist promotion. |
+| Friends live far apart | Opt-in approximate group midpoint and map-based venue discovery. |
+| Rain ruins outdoor plans | On-demand weather forecasts and backup time or notes. |
+| Nobody knows who paid or owes whom | Individual expenses, equal or custom splits, and a shared balance ledger. |
+| Awkward payment reminders | UPI payment links and receiver-confirmed settlements. |
+| Someone forgets the ball or other essentials | Shared, claimable equipment and task checklists. |
+| Plans and invitations get lost in chat | Private groups, shareable invitations and an organized plan dashboard. |
+
+**Less yapping. More linking.**
 
 ## What makes pullup different
 
@@ -203,7 +221,9 @@ The smoke script creates disposable account and plan fixtures in that database. 
 | Production build | Passed |
 | `npm run check` | Passed on the dependency-updated local checkout |
 | Local HTTP smoke suite | 55 checks passed in the documented local run; not part of `npm run check` |
-| Browser/mobile acceptance, live Maps, hosted database and deployment | Pending |
+| Turso test database migrations | 5/5 applied successfully in the reported hosted setup |
+| Vercel test deployment | Deployed; live plan creation screen observed |
+| Browser/mobile acceptance, live Maps and two-account hosted flows | Pending |
 
 See [docs/FRIEND_TESTING.md](docs/FRIEND_TESTING.md) and [docs/VALIDATION_REPORT.md](docs/VALIDATION_REPORT.md) for earlier documented test scope and limitations. The final publication changed documentation only; the application checks were not rerun for that commit.
 
@@ -217,14 +237,16 @@ See [DEPLOYMENT.md](DEPLOYMENT.md) for provider-specific instructions. A product
 4. Optional, correctly restricted Maps/Places keys, with provider quotas and budget alerts.
 5. A preview deployment, two-account flow testing, monitoring, database backup/restore checks, and an HTTPS domain.
 
-The application has **not** been deployed or verified against a hosted database. Venue pins do not reserve facilities, UPI transfers are external and unverified by the application, and weather data is fetched on demand.
+**Hosted test demo:** [pullip.vercel.app](https://pullip.vercel.app/). The initial Vercel deployment uses a disposable Turso database; all five migrations were reported successful. It is not a production-verified release. Use test data only: full hosted end-to-end acceptance and security review remain outstanding.
+
+Venue pins do not reserve facilities, UPI transfers are external and unverified by the application, and weather data is fetched on demand.
 
 ## Roadmap
 
 - Complete real-browser and mobile acceptance testing and capture actual product screenshots.
-- Add a live demo link after a successful hosted deployment.
+- Validate the hosted demo with two-account flows before public launch.
 - Configure and validate production database, maps provider, quotas, monitoring, and backups.
-- Resolve the documented high-severity Prisma dependency findings before production deployment.
+- Resolve or explicitly review the documented high-severity Prisma dependency findings before public launch.
 - Add distributed rate limiting suitable for multiple server instances.
 - Decide on notification/reminder behavior and implement only with appropriate opt-in.
 - Define privacy, retention, export, and account-deletion policies before broad public launch.
