@@ -17,11 +17,11 @@
   </p>
 </div>
 
-## PullUp UI 3.0 — preview
+## PullUp 3.0 — official UI release
 
-This experimental frontend branch keeps the existing scheduling, group, venue, expense, settlement and authentication APIs unchanged. It introduces a photo-led landing page, horizontal navigation, responsive event-ticket cards, revised light/dark surfaces, and motion that respects reduced-motion preferences. Try the clearly labeled sample poll and bill-split controls before creating an account; they do not save a plan or initiate a payment.
+This release keeps the existing scheduling, group, venue, expense, settlement and authentication APIs unchanged. It introduces a photo-led landing page, horizontal navigation, responsive event-ticket cards, revised light/dark surfaces, and motion that respects reduced-motion preferences. Try the clearly labeled sample poll and bill-split controls before creating an account; they do not save a plan or initiate a payment.
 
-The previous UI 2.0 remains available on its own branch. The UI 3.0 preview should be reviewed before merging into the production branch.
+The previous UI 2.0 remains available on its own branch. PullUp 3.0 includes the planning studio, groups and discovery improvements, and the final responsive and accessibility polish described below. The hosted instance remains a test-data demo pending full hosted acceptance and operational readiness.
 
 ## PullUp UI 2.0
 
@@ -258,7 +258,7 @@ Venue pins do not reserve facilities, UPI transfers are external and unverified 
 - Complete real-browser and mobile acceptance testing and capture actual product screenshots.
 - Validate the hosted demo with two-account flows before public launch.
 - Configure and validate production database, maps provider, quotas, monitoring, and backups.
-- Resolve or explicitly review the documented high-severity Prisma dependency findings before public launch.
+- Monitor dependency advisories and periodically validate the Prisma toolchain overrides.
 - Add distributed rate limiting suitable for multiple server instances.
 - Decide on notification/reminder behavior and implement only with appropriate opt-in.
 - Define privacy, retention, export, and account-deletion policies before broad public launch.
@@ -267,13 +267,9 @@ Venue pins do not reserve facilities, UPI transfers are external and unverified 
 
 The upstream PlayUp README declares **MIT** in its `License` section. GitHub's [licensing guidance](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository) acknowledges README-based license information and recommends including a license file. The source URL, attribution, available MIT terms, and the absence of an upstream copyright holder/year are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). This third-party declaration does not license original pullup contributions or the repository as a whole.
 
-Source publication and production deployment are separate decisions. The last production dependency audit, on **2027-01-01**, again reported four high-severity Prisma-toolchain package findings and no critical findings:
+The 2027-01-02 production dependency audit reported **0 vulnerabilities** after targeted npm overrides updated `effect` to 3.22.1 and `mysql2` to 3.26.1, resolving the previously reported [GHSA-7589-6fvf-x4pw](https://github.com/advisories/GHSA-7589-6fvf-x4pw) and [GHSA-f763-mv98-7rv9](https://github.com/advisories/GHSA-f763-mv98-7rv9) findings. Prisma and its SQLite/Turso adapters remain on 7.10.1. The overrides are explicit in the lockfile and should be reviewed when upgrading Prisma. An audit snapshot is not a security certification.
 
-- `prisma` 7.10.1 and `@prisma/config`: high-severity findings in the Prisma 7 toolchain.
-- `effect` versions `<=3.22.0`: high severity, [GHSA-7589-6fvf-x4pw](https://github.com/advisories/GHSA-7589-6fvf-x4pw).
-- `mysql2` versions `<=3.24.6`: high severity, [GHSA-f763-mv98-7rv9](https://github.com/advisories/GHSA-f763-mv98-7rv9).
-
-The subsequent targeted review identified two underlying advisories in the Prisma toolchain; the parent packages are also counted in the dependency findings. PullUp uses SQLite/Turso rather than MySQL, and no direct application request path using the affected Effect decoding was identified. This does not remove the findings. npm's suggested Prisma 8.0.2 upgrade has not been applied or validated. Do not treat source publication as production approval; resolve or explicitly review these findings before deployment.
+The hosted instance uses shared production/preview environment variable scopes. Do not run fixture-writing smoke tests against it. Google Maps/Places credentials are not configured; the limited map/search fallback remains available. Separate preview data, hosted acceptance, backup/restore verification, and monitoring remain prerequisites for a broader public launch.
 
 ## Developer and acknowledgments
 
