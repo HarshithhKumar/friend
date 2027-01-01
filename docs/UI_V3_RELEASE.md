@@ -1,6 +1,6 @@
-# PullUp UI 3.4 — release candidate
+# PullUp 3.0 — release validation
 
-The application is intended to be evaluated on the existing `ui-v3` preview branch. Do not promote it to production solely because the frontend builds successfully.
+The 3.0 release consolidates the UI 3.x work on `ui-v3`. The existing hosted instance is a test-data demo, not a production-verified public service.
 
 ## Local verification
 
@@ -30,12 +30,12 @@ The browser release check covers public pages, account error/retry and sign-out,
 
 ## Required before production promotion
 
-- [ ] Check the latest Vercel **preview** deployment and its commit SHA.
+- [x] UI 3.4 preview was Ready and `/api/health` reported Turso and configured JWT before the release packaging changes. Recheck the final release deployment.
 - [ ] Verify `/api/health` on preview with a separate preview database; test two test accounts following [FRIEND_TESTING.md](FRIEND_TESTING.md). Verify live venue/forecast providers and payment-app handoff where configured.
 - [ ] Confirm the production database is backed up and preview fixtures are not in production. Confirm production environment configuration, HTTPS and monitoring. Refer to [DEPLOYMENT.md](../DEPLOYMENT.md).
-- [ ] Resolve or explicitly assess the four remaining high-severity dependency findings before enabling public traffic. A local `npm audit --omit=dev` on 2027-01-01 found 0 critical and 4 high findings in `prisma`, `@prisma/config`, `effect` and `mysql2`. npm suggested Prisma 8.0.2, a major upgrade not validated in this candidate. See the source licensing and production security section of the README for context.
+- [x] The 2027-01-02 production dependency audit reported zero vulnerabilities after targeted Effect and mysql2 overrides; Prisma remains 7.10.1.
 - [ ] Confirm third-party licensing obligations and existing privacy/account deletion/operational limitations.
-- [ ] Obtain the project owner's explicit approval for the final preview and production merge. No automatic promotion is part of UI 3.4.
+- [x] The project owner explicitly requested the official PullUp 3.0 release on 2027-01-02. Public-service readiness remains separate from publishing this version.
 
 ## Rollback
 
