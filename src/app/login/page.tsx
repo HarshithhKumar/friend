@@ -1,10 +1,10 @@
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { LoginForm } from "@/components/login-form";
-import { PageShell, SectionHeading } from "@/components/ui";
 import { requireActiveUser } from "@/lib/api";
 import { safeNextPath } from "@/lib/utils";
 import { PullUpLogo } from "@/components/pullup-logo";
+import Image from "next/image";
 
 type LoginPageProps = {
   searchParams: Promise<{ next?: string }>;
@@ -16,26 +16,27 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   if (await requireActiveUser()) redirect("/plans");
 
   return (
-    <PageShell className="max-w-lg">
-      <div className="mb-5 flex items-center gap-3">
+    <div className="pullup-auth">
+      <section className="pullup-auth-form">
+        <p className="pullup-section-index">Your account</p>
+        <h1>Good to see you.</h1>
+        <p>Sign in to get back to your people and plans.</p>
+        <div className="auth-card">
+          <LoginForm next={next} />
+          <p className="mt-5 text-center text-sm">
+            <Link href="/forgot-password" className="font-semibold">Forgot your password?</Link>
+          </p>
+        </div>
+        <Link href="/" className="friend-btn friend-btn-secondary mt-5 w-fit">← Back to landing</Link>
+      </section>
+      <section className="pullup-auth-editorial">
         <PullUpLogo size={44} />
-        <span className="text-xl font-bold tracking-tight text-slate-900">
-          pullup
-        </span>
-      </div>
-      <SectionHeading
-        eyebrow="Account"
-        title="Welcome back"
-        description="Sign in to plan with friends, vote on dates and split shared expenses."
-      />
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-        <LoginForm next={next} />
-        <p className="mt-5 text-center text-sm text-slate-600">
-          <Link href="/forgot-password" className="font-medium text-blue-600 hover:text-blue-700">
-            Forgot your password?
-          </Link>
-        </p>
-      </div>
-    </PageShell>
+        <p className="pullup-section-index" style={{ color: "#d6f654", marginTop: 38 }}>THE OFFLINE CLUB</p>
+        <h2>Good plans.<br />Better company.</h2>
+        <div className="pullup-auth-editorial-image">
+          <Image src="/pullup-ui-v2/dinner-with-friends.webp" alt="Friends sharing a meal" fill sizes="(max-width: 767px) 90vw, 48vw" />
+        </div>
+      </section>
+    </div>
   );
 }

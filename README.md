@@ -17,6 +17,18 @@
   </p>
 </div>
 
+## PullUp 3.0 — official UI release
+
+This release keeps the existing scheduling, group, venue, expense, settlement and authentication APIs unchanged. It introduces a photo-led landing page, horizontal navigation, responsive event-ticket cards, revised light/dark surfaces, and motion that respects reduced-motion preferences. Try the clearly labeled sample poll and bill-split controls before creating an account; they do not save a plan or initiate a payment.
+
+The previous UI 2.0 remains available on its own branch. PullUp 3.0 includes the planning studio, groups and discovery improvements, and the final responsive and accessibility polish described below. The hosted instance remains a test-data demo pending full hosted acceptance and operational readiness.
+
+## PullUp UI 2.0
+
+The redesigned landing page lets you try a group vote before you sign in. Responsive layouts carry the same design through sign-in, groups, availability, and plan creation. Light and dark themes are supported, and the landing page respects reduced-motion preferences.
+
+Open a plan to switch between time, place, money, and checklist tabs. The Money tab shows each person's share, payments, and remaining balance. A payment changes the balance only after the recipient confirms it. The new Checklist page links directly to each plan's tasks.
+
 ## The problem
 
 Every group chat has that one plan that never makes it out of the chat. Someone has work. Someone forgets to vote. Someone drops out. Then there is the eternal question: who owes whom?
@@ -246,7 +258,7 @@ Venue pins do not reserve facilities, UPI transfers are external and unverified 
 - Complete real-browser and mobile acceptance testing and capture actual product screenshots.
 - Validate the hosted demo with two-account flows before public launch.
 - Configure and validate production database, maps provider, quotas, monitoring, and backups.
-- Resolve or explicitly review the documented high-severity Prisma dependency findings before public launch.
+- Monitor dependency advisories and periodically validate the Prisma toolchain overrides.
 - Add distributed rate limiting suitable for multiple server instances.
 - Decide on notification/reminder behavior and implement only with appropriate opt-in.
 - Define privacy, retention, export, and account-deletion policies before broad public launch.
@@ -255,16 +267,43 @@ Venue pins do not reserve facilities, UPI transfers are external and unverified 
 
 The upstream PlayUp README declares **MIT** in its `License` section. GitHub's [licensing guidance](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository) acknowledges README-based license information and recommends including a license file. The source URL, attribution, available MIT terms, and the absence of an upstream copyright holder/year are documented in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). This third-party declaration does not license original pullup contributions or the repository as a whole.
 
-Source publication and production deployment are separate decisions. The last production dependency audit, on **2026-12-26**, reported four high-severity Prisma-toolchain package findings and no critical findings:
+The 2027-01-02 production dependency audit reported **0 vulnerabilities** after targeted npm overrides updated `effect` to 3.22.1 and `mysql2` to 3.26.1, resolving the previously reported [GHSA-7589-6fvf-x4pw](https://github.com/advisories/GHSA-7589-6fvf-x4pw) and [GHSA-f763-mv98-7rv9](https://github.com/advisories/GHSA-f763-mv98-7rv9) findings. Prisma and its SQLite/Turso adapters remain on 7.10.1. The overrides are explicit in the lockfile and should be reviewed when upgrading Prisma. An audit snapshot is not a security certification.
 
-- `prisma` 7.10.1 and `@prisma/config`: high-severity findings in the Prisma 7 toolchain.
-- `effect` versions `<=3.22.0`: high severity, [GHSA-7589-6fvf-x4pw](https://github.com/advisories/GHSA-7589-6fvf-x4pw).
-- `mysql2` versions `<=3.24.6`: high severity, [GHSA-f763-mv98-7rv9](https://github.com/advisories/GHSA-f763-mv98-7rv9).
-
-The subsequent targeted review identified two underlying advisories in the Prisma toolchain; the parent packages are also counted in the dependency findings. PullUp uses SQLite/Turso rather than MySQL, and no direct application request path using the affected Effect decoding was identified. This does not remove the findings. npm's suggested Prisma 8.0.1 upgrade has not been applied or validated. Do not treat source publication as production approval; resolve or explicitly review these findings before deployment.
+The hosted instance uses shared production/preview environment variable scopes. Do not run fixture-writing smoke tests against it. Google Maps/Places credentials are not configured; the limited map/search fallback remains available. Separate preview data, hosted acceptance, backup/restore verification, and monitoring remain prerequisites for a broader public launch.
 
 ## Developer and acknowledgments
 
 **Sampangi Harshith Kumar** · [GitHub profile](https://github.com/HarshithhKumar) · [pullup repository](https://github.com/HarshithhKumar/friend)
 
 The project combines meetup scheduling, sports coordination, venue discovery, and shared finances. PlayUp source attribution and the upstream MIT declaration are retained in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Availability and sports workflows also drew on Overlap and Offside as design references; their source trees were not copied wholesale. Maps, place search, and weather are subject to their providers' terms and attribution requirements.
+
+### UI 3.1 — planning studio (phase 1A preview)
+
+- Four-step meetup creation wizard with a live event preview and validation of date ranges, candidate slots and attendance before creating a poll.
+- Weekly availability calendar with mouse-drag painting, keyboard/touch selection, precise windows and a live free-time summary.
+- Dashboard plan search and status filters using the existing plan data.
+- Existing API routes, authentication, database and dependencies remain unchanged.
+
+### UI 3.2 — groups, sports, venues and expenses (phase 1B preview)
+
+- Search private groups and expand the real member roster; create groups, copy invitations and plan with a group.
+- Filter sports plans, view actual joined/capacity/minimum/waitlist counts, and start a sports-specific plan.
+- Explore real venue search results via the existing Places/OpenStreetMap API, preview a selected pin and attach it to an organizer-owned plan. Public games remain available separately.
+- Open plan expense ledgers from a dedicated Expenses page; view spending by payer and exact split previews, including integer-paise rounding. Membership remains accessible.
+- No new runtime dependencies, API changes or schema changes.
+
+### UI 3.3 — motion and interaction (phase 2 preview)
+
+- Sticky landing chapter navigation with live reading progress, staggered hero entrance and scroll reveals.
+- Lightweight route arrival transitions without remounting page content or intercepting navigation.
+- Accessible loading skeletons for plans, availability, groups, sports, venue discovery, expenses, checklists and plan detail.
+- Poll and split-demo feedback, plus mobile navigation that keeps the active destination in view.
+- Respects both system reduced-motion preferences and the in-app motion setting. Uses native CSS and browser animation APIs; no new runtime dependencies or backend changes.
+
+### UI 3.4 — final UX and release candidate (phase 3 preview)
+
+- Mobile-first sign-in and registration, one main landmark per page, a keyboard skip link, accessible form names, and a branded 404/recovery screen.
+- Profile loading, authentication and temporary failure states are distinct; an unsuccessful load can be retried without leaving the page.
+- Existing landing and authentication photography optimized to WebP: 5,856,617 bytes to 593,660 bytes for the three source files (89.9% reduction). Next.js continues responsive image optimization.
+- Narrow-screen venue actions wrap correctly. GitHub CI runs on the preview branch, and the smoke suite covers the landing, missing-page and unauthenticated-profile paths.
+- No new runtime dependencies, schema changes, API changes or production data changes. See [release gates](docs/UI_V3_RELEASE.md) before promoting this candidate.

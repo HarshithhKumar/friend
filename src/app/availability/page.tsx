@@ -1,10 +1,10 @@
 "use client";
-import { useEffect, useState } from "react";
+import { PullupSkeleton } from "@/components/pullup-skeleton";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Check, Clock3, Plus, Trash2 } from "lucide-react";
 import {
   FriendShell,
-  FriendTitle,
   FriendButton,
   requestJSON,
   RequestError,
@@ -40,16 +40,16 @@ function mergeDayWindows(windows: Block[]) {
   }
   return merged;
 }
-function nextHourWindows(blocks: Block[], weekday: number, startMinute: number) {
+function nextHourWindows(blocks: Block[], weekday: number, startMinute: number, enable?: boolean) {
   const endMinute = startMinute + 60;
   const existing = blocks.filter((block) => block.weekday === weekday);
   const rest = blocks.filter((block) => block.weekday !== weekday);
   const selected = existing.some(
     (block) => block.startMinute <= startMinute && block.endMinute >= endMinute,
   );
-  const next = selected
+  const next = (enable === undefined ? selected : !enable)
     ? existing.flatMap((block) => {
-        if (block.startMinute > startMinute || block.endMinute < endMinute)
+        if (block.startMinute >= endMinute || block.endMinute <= startMinute)
           return [block];
         return [
           ...(block.startMinute < startMinute
@@ -73,6 +73,23 @@ export default function Availability() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [unauthenticated, setUnauthenticated] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const paint = useRef<{ enable: boolean; seen: Set<string> } | null>(null);
+  const pointerKind = useRef("");
+  useEffect(() => {
+    const stop = () => { paint.current = null; };
+    window.addEventListener("pointerup", stop);
+    window.addEventListener("pointercancel", stop);
+    window.addEventListener("blur", stop);
+    return () => {
+      window.removeEventListener("pointerup", stop);
+      window.removeEventListener("pointercancel", stop);
+      window.removeEventListener("blur", stop);
+    };
+  }, []);
+  const dayMinutes = weekdayOrder.map(day => mergeDayWindows(blocks.filter(b => b.weekday === day && b.endMinute > b.startMinute)).reduce((sum, b) => sum + b.endMinute - b.startMinute, 0));
+  const totalMinutes = dayMinutes.reduce((sum, n) => sum + n, 0);
 
   useEffect(() => {
     requestJSON<{ blocks: Block[] }>("/api/friend/availability")
@@ -82,6 +99,7 @@ export default function Availability() {
           setUnauthenticated(true);
           return;
         }
+        setLoadFailed(true);
         setError(
           cause instanceof Error ? cause.message : "Unable to load availability",
         );
@@ -89,31 +107,31 @@ export default function Availability() {
       .finally(() => setLoading(false));
   }, []);
 
-  function toggleHour(weekday: number, startMinute: number) {
+  function toggleHour(weekday: number, startMinute: number, enable?: boolean) {
     setBlocks((current) => {
-      const next = nextHourWindows(current, weekday, startMinute);
+      const next = nextHourWindows(current, weekday, startMinute, enable);
       return next.length <= 35 ? next : current;
     });
     setNotice("");
+    setDirty(true);
   }
 
-  function updateBlock(
-    previous: Block,
-    update: (block: Block) => Block,
-  ) {
-    setBlocks((current) =>
-      current.map((block) =>
-        block.weekday === previous.weekday &&
-        block.startMinute === previous.startMinute &&
-        block.endMinute === previous.endMinute
-          ? update(block)
-          : block,
-      ),
-    );
+  function updateBlock(index: number, update: (block: Block) => Block) {
+    setBlocks(current => current.map((block, i) => i === index ? update(block) : block));
     setNotice("");
+    setDirty(true);
   }
 
   async function save() {
+    if (busy) return;
+    if (blocks.some(b => !Number.isInteger(b.startMinute) || !Number.isInteger(b.endMinute) || b.startMinute < 0 || b.endMinute > 1440 || b.endMinute <= b.startMinute)) {
+      setError("Each time window needs an end time after its start time.");
+      return;
+    }
+    if (new Set(blocks.map(b => b.weekday + "-" + b.startMinute + "-" + b.endMinute)).size !== blocks.length) {
+      setError("Remove duplicate time windows before saving.");
+      return;
+    }
     setBusy(true);
     setError("");
     setNotice("");
@@ -122,6 +140,7 @@ export default function Availability() {
         method: "PUT",
         body: JSON.stringify({ blocks }),
       });
+      setDirty(false);
       setNotice(
         "Your weekly hours are saved. They’re only shared when you apply them to a poll.",
       );
@@ -136,11 +155,13 @@ export default function Availability() {
 
   return (
     <FriendShell>
-      <FriendTitle
-        eyebrow="Your schedule"
-        title="Set your usual free time."
-        description="Select the hours that usually work. You can still edit precise start and end times below."
-      />
+      <div className="pullup-page-heading">
+        <div>
+          <p>Your weekly rhythm</p>
+          <h1>Find the overlap.</h1>
+          <span>Select the hours that usually work. Precise windows stay editable.</span>
+        </div>
+      </div>
       {unauthenticated ? (
         <section className="friend-card mx-auto max-w-xl p-7 text-center">
           <Clock3 aria-hidden="true" className="mx-auto h-9 w-9" />
@@ -162,17 +183,21 @@ export default function Availability() {
           {error && <p role="alert" className="friend-error mb-4">{error}</p>}
           {notice && <p role="status" className="friend-notice mb-4">{notice}</p>}
           {loading ? (
-            <div className="friend-card p-8 text-sm text-slate-400">
-              Loading your schedule…
-            </div>
+            <PullupSkeleton label="Loading your schedule…" variant="calendar" />
+          ) : loadFailed ? (
+            <div className="friend-card p-6"><p>Your saved schedule could not be loaded. Reload before editing to avoid overwriting it.</p><FriendButton className="friend-btn friend-btn-primary mt-4" onClick={() => window.location.reload()}>Try again</FriendButton></div>
           ) : (
             <div className="space-y-5">
+              <section className="v31-availability-overview">
+                <div><p>FREE EACH WEEK</p><strong>{Math.floor(totalMinutes / 60)}h {totalMinutes % 60 ? totalMinutes % 60 + "m" : ""}</strong><span>{dayMinutes.filter(Boolean).length} of 7 days available</span></div>
+                <div className="v31-week-bars">{days.map((day, i) => <div key={day} title={day + ": " + (dayMinutes[i] / 60).toFixed(1) + " hours"}><div className="v31-week-track"><span style={{height: (dayMinutes[i] / 1440 * 100) + "%"}}/></div><span>{day}</span></div>)}</div>
+              </section>
               <section className="friend-card p-4 sm:p-6">
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h2 className="font-bold text-white">Weekly calendar</h2>
                     <p className="mt-1 text-xs text-slate-400">
-                      Tap an hour to add or remove it.
+                      Click or drag across hours to paint your free time. On mobile, tap each hour.
                     </p>
                   </div>
                   <span className="friend-chip">
@@ -181,7 +206,7 @@ export default function Availability() {
                   </span>
                 </div>
                 <div className="overflow-x-auto">
-                  <div className="min-w-[700px]">
+                  <div className="min-w-[520px] v31-calendar">
                     <div className="grid grid-cols-[48px_repeat(7,minmax(0,1fr))] gap-1">
                       <div />
                       {days.map((day) => (
@@ -217,10 +242,24 @@ export default function Availability() {
                                 aria-label={`${dayLabel}, ${formatHour(hour)} to ${formatHour(hour + 1)}${selected ? ", available" : ", unavailable"}`}
                                 aria-pressed={selected}
                                 title={`${dayLabel} ${formatHour(hour)}–${formatHour(hour + 1)}`}
-                                onClick={() =>
-                                  toggleHour(weekday, startMinute)
-                                }
-                                className={`h-7 rounded-[6px] border transition-colors ${selected ? "border-[#D3F153] bg-[#D3F153]" : "border-[#24382B]/10 bg-[#F5F4ED] hover:border-[#24382B]/30 hover:bg-[#EEF0E8]"}`}
+                                disabled={busy}
+                                onPointerDown={(event) => {
+                                  pointerKind.current = event.pointerType;
+                                  if (event.pointerType !== "mouse" || event.button !== 0) return;
+                                  paint.current = { enable: !selected, seen: new Set([weekday + "-" + hour]) };
+                                  toggleHour(weekday, startMinute, !selected);
+                                }}
+                                onPointerEnter={(event) => {
+                                  const active = paint.current;
+                                  const key = weekday + "-" + hour;
+                                  if (!active || event.pointerType !== "mouse" || !(event.buttons & 1) || active.seen.has(key)) return;
+                                  active.seen.add(key);
+                                  toggleHour(weekday, startMinute, active.enable);
+                                }}
+                                onClick={(event) => {
+                                  if (event.detail === 0 || pointerKind.current !== "mouse") toggleHour(weekday, startMinute);
+                                }}
+                                className="v31-hour"
                               />
                             );
                           })}
@@ -247,13 +286,15 @@ export default function Availability() {
                   <button
                     type="button"
                     className="friend-btn friend-btn-secondary"
-                    disabled={blocks.length >= 35}
+                    disabled={busy || blocks.length >= 35}
                     onClick={() => {
-                      setBlocks((current) => [
-                        ...current,
-                        { weekday: 1, startMinute: 1080, endMinute: 1320 },
-                      ]);
+                      setBlocks(current => {
+                        const candidates = weekdayOrder.flatMap(weekday => hours.map(hour => ({weekday, startMinute: hour * 60, endMinute: hour * 60 + 60})));
+                        const next = candidates.find(candidate => !current.some(block => block.weekday === candidate.weekday && block.startMinute < candidate.endMinute && block.endMinute > candidate.startMinute));
+                        return next ? [...current, next] : current;
+                      });
                       setNotice("");
+                      setDirty(true);
                     }}
                   >
                     <Plus aria-hidden="true" className="h-4 w-4" />
@@ -262,39 +303,39 @@ export default function Availability() {
                 </div>
                 {blocks.length ? (
                   <div className="divide-y divide-[#24382B]/10">
-                    {blocks.map((block) => {
+                    {blocks.map((block, index) => {
                       const day = weekdayOrder
                         .map((weekday, index) => ({ weekday, label: days[index] }))
                         .find((item) => item.weekday === block.weekday)?.label;
                       return (
                         <div
-                          key={`${block.weekday}-${block.startMinute}-${block.endMinute}`}
+                          key={index}
                           className="grid grid-cols-2 gap-2 py-3 sm:grid-cols-[100px_1fr_1fr_40px] sm:items-center"
                         >
-                          <span className="col-span-2 text-sm font-semibold text-white sm:col-span-1">
-                            {day}
-                          </span>
+                          <select aria-label={`Day for window ${index + 1}`} disabled={busy} className="friend-input col-span-2 sm:col-span-1" value={block.weekday} onChange={event => updateBlock(index, current => ({...current, weekday: Number(event.target.value)}))}>{weekdayOrder.map((weekday, i) => <option key={weekday} value={weekday}>{days[i]}</option>)}</select>
                           <input
+                            disabled={busy}
                             aria-label={`${day} free from`}
                             type="time"
                             className="friend-input"
-                            value={toTime(block.startMinute)}
+                            value={Number.isFinite(block.startMinute) ? toTime(block.startMinute) : ""}
                             onChange={(event) =>
-                              updateBlock(block, (current) => ({
+                              updateBlock(index, (current) => ({
                                 ...current,
                                 startMinute: fromTime(event.target.value),
                               }))
                             }
                           />
                           <input
-                            aria-label={`${day} free until`}
+                            disabled={busy}
+                            aria-label={`${day} free until (00:00 means midnight)`}
                             type="time"
                             className="friend-input"
-                            value={toTime(block.endMinute)}
+                            value={Number.isFinite(block.endMinute) ? toTime(block.endMinute % 1440) : ""}
                             onChange={(event) =>
-                              updateBlock(block, (current) => ({
+                              updateBlock(index, (current) => ({
                                 ...current,
-                                endMinute: fromTime(event.target.value),
+                                endMinute: fromTime(event.target.value) || (event.target.value === "00:00" ? 1440 : NaN),
                               }))
                             }
                           />
@@ -302,11 +343,12 @@ export default function Availability() {
                             type="button"
                             aria-label={`Remove ${day} time window`}
                             className="flex h-10 w-10 items-center justify-center rounded-lg text-slate-500 hover:bg-[#EEF0E8] hover:text-[#24382B]"
-                            onClick={() =>
-                              setBlocks((current) =>
-                                current.filter((item) => item !== block),
-                              )
-                            }
+                            disabled={busy}
+                            onClick={() => {
+                              setBlocks((current) => current.filter((item) => item !== block));
+                              setDirty(true);
+                              setNotice("");
+                            }}
                           >
                             <Trash2 aria-hidden="true" className="h-4 w-4" />
                           </button>
@@ -321,9 +363,9 @@ export default function Availability() {
                 )}
                 <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-[#24382B]/10 pt-5">
                   <span className="text-xs text-slate-500">
-                    Uses your local timezone when applied to a poll.
+                    {dirty ? "Unsaved changes" : "Uses your local timezone when applied to a poll."}
                   </span>
-                  <FriendButton onClick={save} disabled={busy}>
+                  <FriendButton onClick={save} disabled={busy || !dirty}>
                     <Check aria-hidden="true" className="h-4 w-4" />
                     {busy ? "Saving…" : "Save availability"}
                   </FriendButton>

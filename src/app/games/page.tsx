@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { Map, LayoutGrid } from "lucide-react";
 import { GameCard } from "@/components/game-card";
 import { GameFilters } from "@/components/game-filters";
-import { Badge, EmptyState, PageShell, SectionHeading } from "@/components/ui";
+import { Badge, EmptyState, PageShell } from "@/components/ui";
 import { getGames, serializeGame, type GameFilters as GameFilterValues } from "@/lib/games";
 import { listParkRecords } from "@/lib/parks-server";
 import { SPORTS } from "@/lib/constants";
@@ -53,20 +53,17 @@ export default async function GamesPage({ searchParams }: GamesPageProps) {
 
   return (
     <PageShell>
-      <SectionHeading
-        eyebrow="Discover"
-        title="Find a game near you"
-        description="Upcoming public pickup games in Pensacola. Filter by sport, park, date, skill, age, distance, and more."
-        action={
-          <Link
-            href={toggleHref}
-            className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-sm hover:border-blue-300 hover:text-blue-700"
-          >
-            {view === "list" ? <Map className="h-4 w-4" /> : <LayoutGrid className="h-4 w-4" />}
-            {view === "list" ? "Map view" : "List view"}
-          </Link>
-        }
-      />
+      <div className="pullup-page-heading">
+        <div>
+          <p>07 / VENUE DISCOVERY</p>
+          <h1>Drop the coordinates.</h1>
+          <span>Find somewhere that works for the whole crew.</span>
+        </div>
+        <Link href={toggleHref} className="friend-btn friend-btn-secondary">
+          {view === "list" ? <Map className="h-4 w-4" /> : <LayoutGrid className="h-4 w-4" />}
+          {view === "list" ? "Map view" : "List view"}
+        </Link>
+      </div>
 
       <Suspense fallback={<div className="h-48 rounded-2xl bg-white shadow-sm" />}>
         <GameFilters

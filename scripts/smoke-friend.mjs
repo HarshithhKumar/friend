@@ -60,7 +60,13 @@ try {
   const health = await guest.request("/api/health");
   assert.equal(health.status, "ok");
   assert.equal(health.database, "sqlite", "Use a disposable local SQLite database.");
-  assert.match(await guest.request("/"), /Make plans/);
+  const landing = await guest.request("/");
+  assert.match(landing, /<h1>Make it out/);
+  assert.match(landing, /Skip to content/);
+  assert.match(landing, /court-crew\.webp/);
+  const missing = await guest.request("/pullup-smoke-missing-" + suffix, "GET", undefined, 404);
+  assert.match(missing, /Page not found/);
+  await guest.request("/api/friend/me", "GET", undefined, 401);
   await guest.request("/api/friend/plans", "GET", undefined, 401);
   const [aid, bid, cid] = [
     await a.register("Aarav"),

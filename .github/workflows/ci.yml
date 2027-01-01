@@ -1,7 +1,7 @@
 name: friend CI
 on:
   push:
-    branches: [main, 'feature/**', 'develop']
+    branches: [main, 'feature/**', 'develop', 'ui-v3']
   pull_request:
   workflow_dispatch:
 permissions:
