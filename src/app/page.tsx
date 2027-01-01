@@ -1,162 +1,84 @@
 import Link from "next/link";
-import {
-  ArrowDownRight,
-  ArrowRight,
-  CalendarDays,
-  Check,
-  MapPin,
-  Users,
-  Wallet,
-} from "lucide-react";
+import Image from "next/image";
+import { ArrowDownRight, ArrowRight, CalendarDays, Check, MapPin, Users, Wallet } from "lucide-react";
 import { getSessionUser } from "@/lib/auth";
-import { FriendShell, FriendLink } from "@/components/friend-ui";
-
-const steps = [
-  {
-    icon: CalendarDays,
-    title: "Find a time",
-    description:
-      "Share a poll and let everyone mark the times that work for them.",
-    step: "01",
-  },
-  {
-    icon: MapPin,
-    title: "Pick your place",
-    description:
-      "Choose a venue together and keep the details with the plan.",
-    step: "02",
-  },
-  {
-    icon: Users,
-    title: "Bring your people",
-    description:
-      "Invite your circle, track RSVPs and know who’s in.",
-    step: "03",
-  },
-];
+import { PullupLandingEnhancer } from "@/components/pullup-landing-enhancer";
+import { PullupVotingDemo } from "@/components/pullup-voting-demo";
+import { PullupSplitDemo } from "@/components/pullup-split-demo";
 
 export default async function Landing() {
   const user = await getSessionUser();
+  const start = user ? "/plans/new" : "/register";
   return (
-    <FriendShell className="landing-page">
-      <section className="grid items-center gap-10 py-10 sm:py-14 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:py-20">
-        <div>
-          <div className="friend-pill">Less yapping. More linking.</div>
-          <h1 className="mt-6 max-w-3xl text-5xl font-semibold leading-[1.03] tracking-[-0.045em] text-white sm:text-6xl xl:text-7xl">
-            Make it out of the
-            <span className="friend-gradient-text block">group chat.</span>
-          </h1>
-          <p className="mt-6 max-w-xl text-base leading-7 text-slate-400 sm:text-lg sm:leading-8">
-            Find a time, pick a place and get your people together without the
-            endless back-and-forth.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <FriendLink href={user ? "/plans/new" : "/register"}>
-              {user ? "Create a plan" : "Get started"}
-            </FriendLink>
-            <Link
-              className="friend-btn friend-btn-secondary"
-              href="/plans"
-            >
-              Explore plans <ArrowRight aria-hidden="true" className="h-4 w-4" />
-            </Link>
-          </div>
-          <p className="mt-5 flex items-center gap-2 text-sm text-slate-400">
-            <Check aria-hidden="true" className="h-4 w-4 text-[#536747]" />
-            Free to plan with your group
-          </p>
-        </div>
-
-        <div className="friend-card relative overflow-hidden p-5 sm:p-7">
-          <div className="flex items-start justify-between gap-5">
-            <div>
-              <p className="friend-eyebrow">One plan, three steps</p>
-              <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-                From “we should” to “see you there.”
-              </h2>
+    <div className="v3-landing">
+      <section className="v3-hero">
+        <Image src="/pullup-ui-v2/court-crew.webp" alt="" fill sizes="(min-width: 1600px) 1504px, 92vw" preload className="v3-hero-image" />
+        <div className="v3-hero-shade" />
+        <div className="v3-hero-inner">
+          <div className="v3-hero-copy">
+            <p className="v3-kicker"><span className="v3-live-dot" /> The offline club</p>
+            <h1>Make it out of the <em>group chat.</em></h1>
+            <p className="v3-hero-lede">Find the time. Rally your people. Go do the thing.</p>
+            <div className="v3-hero-actions">
+              <Link href={start} className="v3-action">Cook up a plan <ArrowRight aria-hidden="true" /></Link>
+              <a href="#how-it-works" className="v3-ghost-action">See how it works <ArrowDownRight aria-hidden="true" /></a>
             </div>
-            <span className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#D3F153] text-[#24382B] sm:flex">
-              <ArrowDownRight aria-hidden="true" className="h-5 w-5" />
-            </span>
           </div>
-          <div className="mt-7 divide-y divide-[#24382B]/10">
-            {steps.map(({ icon: Icon, title, description, step }) => (
-              <div
-                key={step}
-                className="grid grid-cols-[36px_1fr] gap-3 py-4 first:pt-0 last:pb-0 sm:grid-cols-[42px_1fr_auto] sm:items-center"
-              >
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#E8EBE1] text-[#24382B]">
-                  <Icon aria-hidden="true" className="h-[18px] w-[18px]" />
-                </span>
-                <div>
-                  <h3 className="font-semibold text-white">{title}</h3>
-                  <p className="mt-1 text-sm leading-5 text-slate-400">
-                    {description}
-                  </p>
-                </div>
-                <span className="hidden text-xs font-semibold tracking-wide text-slate-400 sm:block">
-                  {step}
-                </span>
-              </div>
-            ))}
-          </div>
-          <div className="mt-6 flex items-center justify-between gap-4 rounded-lg bg-[#E8EBE1] p-4">
-            <div>
-              <p className="text-sm font-semibold text-[#24382B]">
-                And the shared costs?
-              </p>
-              <p className="mt-1 text-xs text-[#657267]">
-                Keep contributions clear, right alongside the plan.
-              </p>
-            </div>
-            <Wallet aria-hidden="true" className="h-5 w-5 shrink-0 text-[#24382B]" />
+          <div className="v3-hero-ticket" aria-label="Illustrative meetup ticket">
+            <div className="v3-ticket-top"><span>THE WEEKEND IS CALLING</span><span>IRL</span></div>
+            <div className="v3-ticket-big">You’re in.</div>
+            <div className="v3-ticket-foot"><span><Check aria-hidden="true" /> Plan together</span><span><Users aria-hidden="true" /> Show up</span></div>
           </div>
         </div>
       </section>
-
-      <section className="border-t border-[#24382B]/12 py-10 sm:py-14">
-        <div className="grid gap-8 md:grid-cols-[0.8fr_1.2fr] md:items-end">
-          <div>
-            <p className="friend-eyebrow">Everything in one place</p>
-            <h2 className="mt-3 max-w-md text-3xl font-semibold leading-tight tracking-tight text-white sm:text-4xl">
-              The details handled. The good part, yours.
-            </h2>
-          </div>
-          <p className="max-w-2xl text-sm leading-7 text-slate-400 sm:text-base">
-            Availability polls, private group invites, venue details and shared
-            expenses stay connected to the same plan—so nobody has to piece the
-            meetup together across chats.
-          </p>
+      <div className="v3-ribbon">
+        <div>Less yapping. <span>More linking.</span></div>
+        <a href="#how-it-works" aria-label="Discover how PullUp works"><ArrowDownRight aria-hidden="true" /></a>
+      </div>
+      <PullupLandingEnhancer />
+      <section id="how-it-works" className="v3-section v3-poll-section v3-reveal">
+        <div className="v3-story-copy">
+          <p className="v3-kicker"><CalendarDays aria-hidden="true" /> Find the overlap</p>
+          <h2>The group chat<br />is not a <em>calendar.</em></h2>
+          <p>Everyone has a life. Drop the times that work, vote, and let PullUp surface the best overlap. Save your weekly availability and never fill out the same poll twice.</p>
+          <Link href="/availability" className="v3-action v3-action-dark">Set availability <ArrowRight aria-hidden="true" /></Link>
         </div>
-        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            { icon: CalendarDays, title: "Availability", copy: "Find a time that works for the group." },
-            { icon: Users, title: "Group invites", copy: "Keep your circles private and organized." },
-            { icon: MapPin, title: "Venue details", copy: "Choose a place and share it with everyone." },
-            { icon: Wallet, title: "Shared expenses", copy: "Track contributions and settle clearly." },
-          ].map(({ icon: Icon, title, copy }) => (
-            <article key={title} className="friend-card p-4 sm:p-5">
-              <Icon aria-hidden="true" className="h-5 w-5 text-[#536747]" />
-              <h3 className="mt-4 font-semibold text-white">{title}</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-400">{copy}</p>
-            </article>
-          ))}
+        <PullupVotingDemo />
+      </section>
+      <section id="venue" className="v3-place v3-reveal">
+        <div className="v3-place-photo">
+          <Image src="/pullup-ui-v2/lifestyle-football.webp" alt="Friends enjoying an outdoor football session" fill sizes="(max-width: 767px) 100vw, 58vw" />
+          <div className="v3-place-tag"><MapPin aria-hidden="true" /> Good times are out there.</div>
+        </div>
+        <div className="v3-place-content">
+          <p className="v3-kicker"><MapPin aria-hidden="true" /> Pick the spot</p>
+          <h2>Meet in the<br /><em>middle.</em></h2>
+          <p>Explore venues, share a location and find a convenient meeting area for your crew. Check the weather and keep a backup plan.</p>
+          <Link href="/discover" className="v3-action">Explore venues <ArrowRight aria-hidden="true" /></Link>
         </div>
       </section>
-
-      <section className="my-8 flex flex-col gap-5 rounded-[10px] bg-[#24382B] p-6 text-[#F5F4ED] sm:flex-row sm:items-center sm:justify-between sm:p-8">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[.14em] text-[#D3F153]">
-            Your next meetup starts here
-          </p>
-          <h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
-            Less yapping. More linking.
-          </h2>
+      <section id="expenses" className="v3-section v3-expense-section v3-reveal">
+        <div className="v3-story-copy">
+          <p className="v3-kicker"><Wallet aria-hidden="true" /> Split the bill</p>
+          <h2>Friends, not<br /><em>accountants.</em></h2>
+          <p>Keep real expenses with the plan, choose equal or custom splits, and log settlements once the recipient confirms payment. No awkward math in the chat.</p>
+          <Link href="/plans" className="v3-action v3-action-dark">View your plans <ArrowRight aria-hidden="true" /></Link>
         </div>
-        <FriendLink href={user ? "/plans/new" : "/register"}>
-          Start a plan
-        </FriendLink>
+        <PullupSplitDemo />
       </section>
-    </FriendShell>
+      <section id="crew" className="v3-crew v3-reveal">
+        <div className="v3-crew-photo"><Image src="/pullup-ui-v2/dinner-with-friends.webp" alt="Friends sharing a meal together" fill sizes="(max-width: 767px) 100vw, 50vw" /></div>
+        <div className="v3-crew-copy">
+          <p className="v3-kicker"><Users aria-hidden="true" /> Bring the crew</p>
+          <h2>Plans are better<br />with <em>people.</em></h2>
+          <p>Private groups, invitations, RSVPs, waitlists and shared checklists. Keep everyone in the loop without another hundred messages.</p>
+          <Link href="/groups" className="v3-action v3-action-dark">Assemble the crew <ArrowRight aria-hidden="true" /></Link>
+        </div>
+      </section>
+      <section className="v3-outro v3-reveal">
+        <h2>See you<br />out there<span>.</span></h2>
+        <Link href={start} className="v3-action v3-action-dark">Make a plan <ArrowRight aria-hidden="true" /></Link>
+      </section>
+    </div>
   );
 }

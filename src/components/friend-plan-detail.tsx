@@ -1,4 +1,5 @@
 "use client";
+import { PullupSkeleton } from "@/components/pullup-skeleton";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -20,7 +21,6 @@ import {
 } from "lucide-react";
 import {
   FriendShell,
-  FriendTitle,
   FriendButton,
   CopyLink,
   INR,
@@ -114,7 +114,7 @@ type Plan = {
   settlements: Settlement[];
   items: Item[];
 };
-import type { MemberLedger } from "@/lib/friend-math";
+import { equalSplit, type MemberLedger } from "@/lib/friend-math";
 
 type Ledger = {
   balances: Record<string, number>;
@@ -152,20 +152,16 @@ function displayName(members: Member[], id: string) {
 function uiError(err: unknown) {
   return err instanceof Error ? err.message : "Something went wrong";
 }
-export function FriendPlanDetail({ id }: { id: string }) {
+export function FriendPlanDetail({ id, initialTab = "time", invite = "" }: { id: string; initialTab?: Tab; invite?: string }) {
   const [detail, setDetail] = useState<Detail | null>(null),
     [loading, setLoading] = useState(true),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [notice, setNotice] = useState(""),
-    [tab, setTab] = useState<Tab>("time");
+    [tab, setTab] = useState<Tab>(initialTab);
   const [votes, setVotes] = useState<Record<string, "YES" | "MAYBE" | "NO">>(
     {},
   );
-  const invite =
-    typeof window === "undefined"
-      ? ""
-      : new URLSearchParams(window.location.search).get("invite") || "";
   const refresh = useCallback(async () => {
     const data = await requestJSON<Detail>(
       `/api/friend/plans/${id}${invite ? `?invite=${encodeURIComponent(invite)}` : ""}`,
@@ -223,9 +219,7 @@ export function FriendPlanDetail({ id }: { id: string }) {
   if (loading)
     return (
       <FriendShell>
-        <div className="friend-card p-10 text-slate-300">
-          Opening your plan...
-        </div>
+        <PullupSkeleton label="Opening your plan..." variant="detail" />
       </FriendShell>
     );
   if (!detail)
@@ -361,33 +355,16 @@ export function FriendPlanDetail({ id }: { id: string }) {
       >
         <ArrowLeft className="h-4 w-4" /> All plans
       </Link>
-      <FriendTitle
-        eyebrow={
-          plan.kind === "SPORTS"
-            ? "🏸 Sport session"
-            : plan.kind === "TRIP"
-              ? "✈️ Trip"
-              : "🎉 Friends meetup"
-        }
-        title={plan.title}
-        description={
-          plan.description || "Find the best time and place for your crew."
-        }
-        action={
-          <span
-            className={cx(
-              "friend-chip",
-              plan.status === "CONFIRMED" && "friend-chip-green",
-            )}
-          >
-            {plan.status === "CONFIRMED"
-              ? "WE ARE SO BACK."
-              : plan.status === "POLLING"
-                ? "● Voting open"
-                : "✕ Cancelled"}
-          </span>
-        }
-      />
+      <div className="pullup-page-heading">
+        <div>
+          <p>{plan.kind === "SPORTS" ? "Sports meetup" : "Meetup details"}</p>
+          <h1>{plan.title}</h1>
+          <span>{plan.description || "Find the best time and place for your crew."}</span>
+        </div>
+        <span className={cx("friend-chip", plan.status === "CONFIRMED" && "friend-chip-green")}>
+          {plan.status === "CONFIRMED" ? "CONFIRMED" : plan.status === "POLLING" ? "● Voting open" : "Cancelled"}
+        </span>
+      </div>
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <span className="friend-chip">
           <Users className="mr-1 inline h-3.5 w-3.5" />
@@ -429,10 +406,11 @@ export function FriendPlanDetail({ id }: { id: string }) {
       {notice && <div className="friend-notice mb-5">{notice}</div>}
       <div className="grid gap-5 lg:grid-cols-[1fr_300px]">
         <div className="min-w-0">
-          <div className="mb-5 flex gap-2 overflow-x-auto pb-1">
+          <div className="pullup-plan-tabs mb-5 flex gap-2 overflow-x-auto pb-1">
             {tabs.map(({ id: tabId, name, icon: Icon }) => (
               <button
                 key={tabId}
+                aria-pressed={tab === tabId}
                 onClick={() => {
                   setTab(tabId);
                   setError("");
@@ -571,6 +549,8 @@ export function FriendPlanDetail({ id }: { id: string }) {
                             {(["YES", "MAYBE", "NO"] as const).map((choice) => (
                               <button
                                 key={choice}
+                                aria-pressed={votes[o.id] === choice}
+                                data-choice={choice}
                                 disabled={plan.status !== "POLLING"}
                                 onClick={() =>
                                   setVotes((prev) => ({
@@ -579,7 +559,7 @@ export function FriendPlanDetail({ id }: { id: string }) {
                                   }))
                                 }
                                 className={cx(
-                                  "rounded-lg border px-3 py-1.5 text-xs font-semibold transition",
+                                  "v34-vote rounded-lg border px-3 py-1.5 text-xs font-semibold transition",
                                   votes[o.id] === choice
                                     ? choice === "YES"
                                       ? "border-emerald-400 bg-emerald-500/20 text-emerald-200"
@@ -964,6 +944,7 @@ function VenuePanel({
           required
           minLength={3}
           className="friend-input flex-1"
+          aria-label="Search venues"
           placeholder="Search turf, cafe or park in Hyderabad"
         />
         <FriendButton type="submit" disabled={working}>
@@ -989,7 +970,7 @@ function VenuePanel({
               className="flex w-full gap-2 rounded-lg px-3 py-2 text-left text-sm text-slate-200 hover:bg-[#E8EBE1]"
             >
               <MapPin className="mt-1 h-4 w-4 shrink-0 text-[#536747]" />
-              <span>{v.address}</span>
+              <span><strong className="block">{v.name}</strong><small>{v.address}</small></span>
             </button>
           ))}
         </div>
@@ -1029,7 +1010,7 @@ function VenuePanel({
         )}
         <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
           <p className="text-xs text-slate-400">
-            © OpenStreetMap contributors
+            {googleKey ? "Google Maps" : "© OpenStreetMap contributors"}
           </p>
           <a
             className="text-xs font-semibold text-[#536747]"
@@ -1065,7 +1046,7 @@ function VenuePanel({
             max="90"
             step="any"
             required
-            placeholder="Latitude"
+            aria-label="Latitude" placeholder="Latitude"
             value={manualLat}
             onChange={(e) => setManualLat(e.target.value)}
           />
@@ -1076,7 +1057,7 @@ function VenuePanel({
             max="180"
             step="any"
             required
-            placeholder="Longitude"
+            aria-label="Longitude" placeholder="Longitude"
             value={manualLng}
             onChange={(e) => setManualLng(e.target.value)}
           />
@@ -1161,10 +1142,10 @@ function VenuePanel({
       )}
       {owner ? (
         <div>
-          <label className="friend-label">Rain plan / backup location</label>
+          <label className="friend-label" htmlFor="plan-backup-note">Rain plan / backup location</label>
           <textarea
             className="friend-input min-h-24"
-            value={backup}
+            id="plan-backup-note" value={backup}
             onChange={(e) => setBackup(e.target.value)}
             maxLength={300}
             placeholder="If it rains, we'll meet at the indoor court instead."
@@ -1235,6 +1216,8 @@ function MoneyPanel({
     0,
   );
   const name = (id: string) => displayName(members, id);
+  const splitPreview = split === "EQUAL" && Number.isSafeInteger(total) && total > 0 && included.length ? equalSplit(total, included) : [];
+  const spending = members.map(member => ({id:member.userId, name:member.user.name, amount:ledger.memberTotals[member.userId]?.spentPaise || 0})).filter(member => member.amount > 0).sort((a,b) => b.amount - a.amount);
   async function saveExpense(e: React.FormEvent) {
     e.preventDefault();
     const saved = await action(
@@ -1262,40 +1245,18 @@ function MoneyPanel({
     }
   }
   return (
-    <div className="space-y-5">
+    <div className="pullup-money-panel space-y-5">
       <div>
-        <h2 className="text-xl font-bold text-white">Financial damage</h2>
+        <h2 className="text-xl font-bold text-white">Financial damage.</h2>
         <p className="mt-1 text-sm text-slate-400">
           Shared costs, clear balances and no mystery math.
         </p>
       </div>
-      <div className="grid gap-3 sm:grid-cols-3">
-        <div className="friend-card p-5">
-          <p className="text-xs text-slate-400">Total group spending</p>
-          <p className="mt-2 text-2xl font-bold text-white">
-            {INR(ledger.totalSpentPaise)}
-          </p>
-        </div>
-        <div className="friend-card p-5">
-          <p className="text-xs text-slate-400">Your balance</p>
-          <p
-            className={cx(
-              "mt-2 text-2xl font-bold",
-              (ledger.balances[userId] || 0) >= 0
-                ? "text-emerald-300"
-                : "text-rose-300",
-            )}
-          >
-            {INR(ledger.balances[userId] || 0)}
-          </p>
-        </div>
-        <div className="friend-card p-5">
-          <p className="text-xs text-slate-400">Expenses tracked</p>
-          <p className="mt-2 text-2xl font-bold text-white">
-            {plan.expenses.length}
-          </p>
-        </div>
+      <div className="v32-ledger-hero">
+        <div className="v32-ledger-total"><Wallet size={27} aria-hidden="true"/><span>Total group spending</span><strong>{INR(ledger.totalSpentPaise)}</strong><small>{plan.expenses.length} {plan.expenses.length === 1 ? "expense" : "expenses"} tracked</small></div>
+        <div className="v32-ledger-balance"><span>Your balance</span><strong>{INR(Math.abs(ledger.balances[userId] || 0))}</strong><p>{(ledger.balances[userId] || 0) > 0 ? "You receive" : (ledger.balances[userId] || 0) < 0 ? "You owe" : "All settled"}</p><small>Only confirmed transfers count.</small></div>
       </div>
+      {spending.length > 0 && <section className="friend-card p-5 sm:p-7 v32-spending"><h2 className="text-lg font-bold text-white">Who paid for what?</h2><p className="mt-1 text-sm text-slate-400">Spending before shares and settlements.</p><div className="v32-spending-bars">{spending.map(member => <div key={member.id}><div><span>{member.name}</span><strong>{INR(member.amount)}</strong></div><div className="v32-roster-track"><span style={{width:Math.min(100,member.amount / Math.max(1, ledger.totalSpentPaise)*100)+"%"}}/></div></div>)}</div></section>}
       <section className="friend-card p-5 sm:p-7">
         <h2 className="text-lg font-bold text-white">Member balances</h2>
         <p className="mt-1 text-xs text-slate-400">
@@ -1387,8 +1348,8 @@ function MoneyPanel({
         </p>
         <form onSubmit={saveExpense} className="mt-6 space-y-4">
           <div>
-            <label className="friend-label">What was the expense?</label>
-            <input
+            <label className="friend-label" htmlFor="expense-title">What was the expense?</label>
+            <input id="expense-title"
               className="friend-input"
               required
               minLength={2}
@@ -1400,8 +1361,8 @@ function MoneyPanel({
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="friend-label">Amount (₹)</label>
-              <input
+              <label className="friend-label" htmlFor="expense-amount">Amount (₹)</label>
+              <input id="expense-amount"
                 className="friend-input"
                 type="number"
                 required
@@ -1414,8 +1375,8 @@ function MoneyPanel({
               />
             </div>
             <div>
-              <label className="friend-label">Who paid?</label>
-              <select
+              <label className="friend-label" htmlFor="expense-payer">Who paid?</label>
+              <select id="expense-payer"
                 className="friend-input"
                 value={payer}
                 onChange={(e) => setPayer(e.target.value)}
@@ -1438,6 +1399,7 @@ function MoneyPanel({
                   key={v}
                   type="button"
                   onClick={() => setSplit(v)}
+                  aria-pressed={split === v}
                   className={cx(
                     "friend-tab",
                     split === v && "friend-tab-active",
@@ -1475,6 +1437,7 @@ function MoneyPanel({
                       min="0"
                       step="0.01"
                       placeholder="₹"
+                      aria-label={`Share for ${m.user.name}`}
                       value={custom[m.userId] || ""}
                       onChange={(e) =>
                         setCustom((c) => ({ ...c, [m.userId]: e.target.value }))
@@ -1486,19 +1449,15 @@ function MoneyPanel({
               ))}
             </div>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs text-slate-400">
-              {split === "EQUAL"
-                ? `~ ${included.length ? INR(Math.round(total / included.length)) : INR(0)} each`
-                : `Assigned ${INR(customTotal)} of ${INR(total || 0)}`}
-            </p>
+          {total > 0 && included.length > 0 && <div className="v32-split-receipt"><div className="v32-receipt-heading"><strong>Split preview</strong><span>{INR(total)}</span></div>{(split === "EQUAL" ? splitPreview : included.map(userId => ({userId, amountPaise: money(custom[userId] || "0")}))).map(share => <div className="v32-receipt-row" key={share.userId}><span>{name(share.userId)}</span><strong>{INR(Number.isFinite(share.amountPaise) ? share.amountPaise : 0)}</strong></div>)}{split === "CUSTOM" && <p role="status">{customTotal === total ? "Shares match the expense." : `Assigned ${INR(customTotal)} of ${INR(total)} · ${INR(Math.abs(total-customTotal))} ${customTotal > total ? "over" : "remaining"}`}</p>}</div>}
+          <div className="flex flex-wrap items-center justify-end gap-3">
             <FriendButton
               type="submit"
               disabled={
                 busy ||
                 included.length === 0 ||
                 !(total > 0) ||
-                (split === "CUSTOM" && customTotal !== total)
+                (split === "CUSTOM" && (customTotal !== total || included.some(id => !Number.isSafeInteger(money(custom[id] || "0")) || money(custom[id] || "0") < 0)))
               }
             >
               <Plus className="h-4 w-4" /> Add expense
@@ -1578,7 +1537,7 @@ function MoneyPanel({
                       value={reference}
                       onChange={(e) => setReference(e.target.value)}
                       maxLength={100}
-                      placeholder="Optional UPI reference / transaction ID"
+                      aria-label="Optional UPI reference or transaction ID" placeholder="Optional UPI reference / transaction ID"
                     />
                   )}
                   {!payUrl && t.fromId === userId && (
@@ -1652,13 +1611,13 @@ function MoneyPanel({
           )}
         </div>
         <div className="mt-5 border-t border-white/10 pt-5">
-          <label className="friend-label">
+          <label className="friend-label" htmlFor="plan-upi">
             My UPI ID (visible to joined plan members)
           </label>
           <div className="flex gap-2">
             <input
               className="friend-input flex-1"
-              placeholder="name@bank"
+              id="plan-upi" placeholder="name@bank"
               value={upi}
               onChange={(e) => setUpi(e.target.value)}
             />
@@ -1750,7 +1709,7 @@ function ChecklistPanel({
           maxLength={140}
           value={label}
           onChange={(e) => setLabel(e.target.value)}
-          placeholder="e.g. Bring badminton rackets"
+          aria-label="New checklist item" placeholder="e.g. Bring badminton rackets"
         />
         <FriendButton type="submit" disabled={busy}>
           <Plus className="h-4 w-4" /> Add
@@ -1768,6 +1727,8 @@ function ChecklistPanel({
               className="flex flex-wrap items-center gap-3 rounded-xl border border-white/10 p-3"
             >
               <button
+                aria-label={`Complete ${item.label}`}
+                aria-pressed={item.done}
                 disabled={busy}
                 onClick={() =>
                   action(
@@ -1814,7 +1775,7 @@ function ChecklistPanel({
               </button>
               {(item.creatorId === userId || plan.ownerId === userId) && (
                 <button
-                  aria-label="Delete item"
+                  aria-label={`Delete ${item.label}`}
                   className="text-slate-500 hover:text-rose-300"
                   disabled={busy}
                   onClick={() =>

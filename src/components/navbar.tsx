@@ -7,46 +7,19 @@ import { ThemeToggle } from "./theme-toggle";
 export function Navbar({ user }: { user: SessionUser | null }) {
   if (user) return <DashboardNavigation user={user} />;
   return (
-    <header className="site-header sticky top-0 z-50 border-b border-[#24382B]/10 bg-[#FBFAF5] text-[#24382B]">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <Link
-          href="/"
-          aria-label="pullup home"
-          className="flex items-center gap-2.5"
-        >
-          <PullUpLogo size={40} />
-          <span className="text-xl font-extrabold tracking-tight text-[#24382B]">
-            pullup
-          </span>
-        </Link>
-        <nav className="hidden items-center gap-6 text-sm font-semibold text-[#526455] md:flex">
-          <Link className="hover:text-[#24382B]" href="/plans">
-            My plans
-          </Link>
-          <Link className="hover:text-[#24382B]" href="/groups">
-            Groups
-          </Link>
-          <Link className="hover:text-[#24382B]" href="/availability">
-            Availability
-          </Link>
-          <Link className="hover:text-[#24382B]" href="/sports">
-            Sports games
-          </Link>
+    <header className="v3-public-header">
+      <div className="v3-public-header-inner">
+        <Link href="/" aria-label="PullUp home" className="v3-brand"><PullUpLogo size={38} /><span>pullup</span></Link>
+        <nav className="v3-public-links" aria-label="Public navigation">
+          <Link href="/plans">Plans</Link>
+          <Link href="/groups">Groups</Link>
+          <Link href="/availability">Availability</Link>
+          <Link href="/sports">Sports</Link>
         </nav>
-        <div className="flex items-center gap-2">
+        <div className="v3-app-actions">
           <ThemeToggle />
-          <Link
-            href="/login"
-            className="px-3 py-2 text-sm font-semibold text-[#526455]"
-          >
-            Log in
-          </Link>
-          <Link
-            href="/register"
-            className="rounded-[10px] bg-[#D3F153] px-4 py-2.5 text-sm font-bold text-[#24382B]"
-          >
-            Sign up
-          </Link>
+          <Link href="/login" className="v3-public-login">Log in</Link>
+          <Link href="/register" className="v3-action v3-public-signup">Sign up</Link>
         </div>
       </div>
     </header>
@@ -55,25 +28,16 @@ export function Navbar({ user }: { user: SessionUser | null }) {
 
 export function Footer() {
   return (
-    <footer className="border-t border-[#24382B]/10 bg-[#24382B] text-[#F5F4ED]">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-6 text-xs sm:px-6">
-        <p>
-          <b className="text-[#D3F153]">pullup</b> · Make it out of the group chat.
-        </p>
-        <div className="flex flex-wrap gap-4">
-          <Link href="/plans" className="hover:text-white">
-            Your plans
-          </Link>
-          <Link href="/help" className="hover:text-white">
-            Help
-          </Link>
-          <Link href="/privacy" className="hover:text-white">
-            Privacy
-          </Link>
-          <Link href="/terms" className="hover:text-white">
-            Terms
-          </Link>
-        </div>
+    <footer className="v3-footer">
+      <div className="v3-footer-inner">
+        <Link href="/" className="v3-brand"><PullUpLogo size={32}/><span>pullup</span></Link>
+        <p>Less planning. More showing up.</p>
+        <nav aria-label="Footer navigation">
+          <Link href="/plans">Your plans</Link>
+          <Link href="/help">Help</Link>
+          <Link href="/privacy">Privacy</Link>
+          <Link href="/terms">Terms</Link>
+        </nav>
       </div>
     </footer>
   );

@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
+import { PullupRouteMotion } from "@/components/pullup-route-motion";
 import { Footer, Navbar } from "@/components/navbar";
 import { getSessionUser } from "@/lib/auth";
 import "./globals.css";
+import "./pullup-v3.css";
 export const metadata: Metadata = {
   title: {
     default: "pullup — Make it out of the group chat.",
@@ -19,7 +21,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#F5F4ED",
+  themeColor: "#F7F5EF",
 };
 export default function RootLayout({
   children,
@@ -31,7 +33,7 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(()=>{let t;try{const s=localStorage.getItem("pullup-theme");t=s==="light"||s==="dark"?s:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch{t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t;const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=t==="dark"?"#141D17":"#F5F4ED"})()`,
+            __html: `(()=>{let t;try{const s=localStorage.getItem("pullup-theme");t=s==="light"||s==="dark"?s:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch{t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t;let m;try{m=localStorage.getItem("pullup-motion")}catch{}document.documentElement.dataset.motion=m==="reduce"?"reduce":"standard";const c=document.querySelector('meta[name="theme-color"]');if(c)c.content=t==="dark"?"#121810":"#F7F5EF"})()`,
           }}
         />
       </head>
@@ -46,12 +48,13 @@ async function RootContent({ children }: { children: React.ReactNode }) {
   const user = await getSessionUser();
   return (
     <div className={user ? "dashboard-layout" : "min-h-screen"}>
+      <a className="v34-skip-link" href="#main-content">Skip to content</a>
       <Navbar user={user} />
-      <div className={user ? "dashboard-main" : "min-h-[calc(100vh-64px)]"}>
-        <main className="dashboard-content min-h-[calc(100vh-120px)]">
-          {children}
+      <div className={user ? "dashboard-main max-md:ml-0 max-md:w-full" : "min-h-[calc(100vh-64px)]"}>
+        <main id="main-content" tabIndex={-1} className="dashboard-content min-h-[calc(100vh-120px)]">
+          <PullupRouteMotion>{children}</PullupRouteMotion>
         </main>
-        <Footer />
+        {!user && <Footer />}
       </div>
     </div>
   );
