@@ -6,6 +6,7 @@ import {
   CalendarDays,
   Clock3,
   Plus,
+  Search,
   Users,
 } from "lucide-react";
 import {
@@ -61,6 +62,8 @@ export default function Plans() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [unauthenticated, setUnauthenticated] = useState(false);
+  const [query, setQuery] = useState("");
+  const [filter, setFilter] = useState("All");
 
   useEffect(() => {
     requestJSON<{ plans: Plan[] }>("/api/friend/plans")
@@ -107,6 +110,12 @@ export default function Plans() {
   ]);
   const otherPlans = sortedPlans.filter((plan) => !visiblePlanIds.has(plan.id));
 
+  const sections = [
+    { label: "Coming up", description: "Confirmed events on your calendar.", plans: upcoming, empty: "No confirmed events coming up." },
+    { label: "Open polls", description: "The squad is buffering… Add your vote to keep things moving.", plans: polls, empty: "No open polls. Start one when you’re ready to get together." },
+    { label: "Other plans", description: "Past meetups and plans that are no longer active.", plans: otherPlans, empty: "No past or inactive plans." },
+  ];
+  const visibleSections = sections.filter(section => filter === "All" || section.label === filter).filter(section => filter !== "All" || section.label !== "Other plans" || section.plans.length).map(section => ({...section, plans: section.plans.filter(plan => [plan.title, plan.kind, plan.owner.name].some(value => value.toLowerCase().includes(query.trim().toLowerCase())))}));
   return (
     <FriendShell>
       <div className="v3-dashboard-intro">
@@ -173,77 +182,19 @@ export default function Plans() {
             </section>
           ) : (
             <div className="v3-dashboard-sections">
-              <section>
-                <div className="mb-4 flex items-end justify-between gap-3">
-                  <div>
-                    <h2 className="text-xl font-bold text-white">Coming up</h2>
-                    <p className="mt-1 text-sm text-slate-400">
-                      Confirmed events on your calendar.
-                    </p>
-                  </div>
-                  <span className="text-sm font-semibold text-slate-400">
-                    {upcoming.length}
-                  </span>
+              <div className="v31-plan-toolbar">
+                <div className="v31-plan-filters" aria-label="Filter plans">
+                  {["All", "Coming up", "Open polls", "Other plans"].map(label => <button key={label} type="button" aria-pressed={filter === label} onClick={() => setFilter(label)}>{label}</button>)}
                 </div>
-                {upcoming.length ? (
-                  <div className="v3-plan-grid">
-                    {upcoming.map((plan) => (
-                      <PlanCard key={plan.id} plan={plan} />
-                    ))}
-                  </div>
-                ) : (
-                  <p className="rounded-[10px] border border-dashed border-[#24382B]/20 px-4 py-5 text-sm text-slate-400">
-                    No confirmed events coming up.
-                  </p>
-                )}
-              </section>
-              <section>
+                <label className="v31-plan-search"><Search size={17} aria-hidden="true"/><input type="search" placeholder="Find a plan…" aria-label="Find a plan" value={query} onChange={event => setQuery(event.target.value)}/></label>
+              </div>
+              {visibleSections.map(section => <section key={section.label}>
                 <div className="mb-4 flex items-end justify-between gap-3">
-                  <div>
-                    <h2 className="text-xl font-bold text-white">Polls to answer</h2>
-                    <p className="mt-1 text-sm text-slate-400">
-                      The squad is buffering… Add your vote to keep things moving.
-                    </p>
-                  </div>
-                  <span className="text-sm font-semibold text-slate-400">
-                    {polls.length}
-                  </span>
+                  <div><h2 className="text-xl font-bold text-white">{section.label === "Open polls" ? "Polls to answer" : section.label}</h2><p className="mt-1 text-sm text-slate-400">{section.description}</p></div>
+                  <span className="text-sm font-semibold text-slate-400">{section.plans.length}</span>
                 </div>
-                {polls.length ? (
-                  <div className="v3-plan-grid">
-                    {polls.map((plan) => (
-                      <PlanCard key={plan.id} plan={plan} />
-                    ))}
-                  </div>
-                ) : (
-                  <div className="friend-card flex flex-col items-start gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-                    <p className="text-sm text-slate-400">
-                      No open polls. Start one when you’re ready to get together.
-                    </p>
-                    <Link href="/plans/new" className="friend-btn friend-btn-secondary">
-                      <Plus aria-hidden="true" className="h-4 w-4" />
-                      Create a plan
-                    </Link>
-                  </div>
-                )}
-              </section>
-              {otherPlans.length > 0 && (
-                <section>
-                  <div className="mb-4">
-                    <h2 className="text-xl font-bold text-white">
-                      Other plans
-                    </h2>
-                    <p className="mt-1 text-sm text-slate-400">
-                      Past meetups and plans that are no longer active.
-                    </p>
-                  </div>
-                  <div className="v3-plan-grid">
-                    {otherPlans.map((plan) => (
-                      <PlanCard key={plan.id} plan={plan} />
-                    ))}
-                  </div>
-                </section>
-              )}
+                {section.plans.length ? <div className="v3-plan-grid">{section.plans.map(plan => <PlanCard key={plan.id} plan={plan}/>)}</div> : <p className="v31-filter-empty">{query.trim() ? "No matching plans." : section.empty}</p>}
+              </section>)}
             </div>
           )}
         </>

@@ -280,3 +280,10 @@ The subsequent targeted review identified two underlying advisories in the Prism
 **Sampangi Harshith Kumar** · [GitHub profile](https://github.com/HarshithhKumar) · [pullup repository](https://github.com/HarshithhKumar/friend)
 
 The project combines meetup scheduling, sports coordination, venue discovery, and shared finances. PlayUp source attribution and the upstream MIT declaration are retained in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Availability and sports workflows also drew on Overlap and Offside as design references; their source trees were not copied wholesale. Maps, place search, and weather are subject to their providers' terms and attribution requirements.
+
+### UI 3.1 — planning studio (phase 1A preview)
+
+- Four-step meetup creation wizard with a live event preview and validation of date ranges, candidate slots and attendance before creating a poll.
+- Weekly availability calendar with mouse-drag painting, keyboard/touch selection, precise windows and a live free-time summary.
+- Dashboard plan search and status filters using the existing plan data.
+- Existing API routes, authentication, database and dependencies remain unchanged.
