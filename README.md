@@ -287,3 +287,11 @@ The project combines meetup scheduling, sports coordination, venue discovery, an
 - Weekly availability calendar with mouse-drag painting, keyboard/touch selection, precise windows and a live free-time summary.
 - Dashboard plan search and status filters using the existing plan data.
 - Existing API routes, authentication, database and dependencies remain unchanged.
+
+### UI 3.2 — groups, sports, venues and expenses (phase 1B preview)
+
+- Search private groups and expand the real member roster; create groups, copy invitations and plan with a group.
+- Filter sports plans, view actual joined/capacity/minimum/waitlist counts, and start a sports-specific plan.
+- Explore real venue search results via the existing Places/OpenStreetMap API, preview a selected pin and attach it to an organizer-owned plan. Public games remain available separately.
+- Open plan expense ledgers from a dedicated Expenses page; view spending by payer and exact split previews, including integer-paise rounding. Membership remains accessible.
+- No new runtime dependencies, API changes or schema changes.

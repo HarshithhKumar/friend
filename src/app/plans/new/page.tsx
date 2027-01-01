@@ -62,6 +62,8 @@ export default function NewPlan() {
     Promise.resolve()
       .then(() => {
         setReturnTo(`${window.location.pathname}${window.location.search}`);
+        const kindParam = new URLSearchParams(window.location.search).get("kind");
+        if (kindParam && occasions.some(([value]) => value === kindParam)) setKind(kindParam);
         return requestJSON<{ groups: Group[] }>("/api/friend/groups");
       })
       .then((v) => {
