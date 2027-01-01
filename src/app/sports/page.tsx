@@ -1,4 +1,5 @@
 "use client";
+import { PullupSkeleton } from "@/components/pullup-skeleton";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -93,9 +94,7 @@ export default function Sports() {
         <>
           {error && <p role="alert" className="friend-error mb-5">{error}</p>}
           {loading ? (
-            <div className="friend-card p-8 text-sm text-slate-400">
-              Loading sports plans…
-            </div>
+            <PullupSkeleton label="Loading sports plans…" variant="cards" />
           ) : plans.length ? (
             <div className="space-y-5">
               <div className="v32-sport-summary"><div><span>Sports plans</span><strong>{plans.length}</strong></div><div><span>Open polls</span><strong>{plans.filter(p => p.status === "POLLING").length}</strong></div><div><span>Confirmed</span><strong>{plans.filter(p => p.status === "CONFIRMED").length}</strong></div></div>

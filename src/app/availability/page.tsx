@@ -1,4 +1,5 @@
 "use client";
+import { PullupSkeleton } from "@/components/pullup-skeleton";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Check, Clock3, Plus, Trash2 } from "lucide-react";
@@ -182,9 +183,7 @@ export default function Availability() {
           {error && <p role="alert" className="friend-error mb-4">{error}</p>}
           {notice && <p role="status" className="friend-notice mb-4">{notice}</p>}
           {loading ? (
-            <div className="friend-card p-8 text-sm text-slate-400">
-              Loading your schedule…
-            </div>
+            <PullupSkeleton label="Loading your schedule…" variant="calendar" />
           ) : loadFailed ? (
             <div className="friend-card p-6"><p>Your saved schedule could not be loaded. Reload before editing to avoid overwriting it.</p><FriendButton className="friend-btn friend-btn-primary mt-4" onClick={() => window.location.reload()}>Try again</FriendButton></div>
           ) : (

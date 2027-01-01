@@ -295,3 +295,11 @@ The project combines meetup scheduling, sports coordination, venue discovery, an
 - Explore real venue search results via the existing Places/OpenStreetMap API, preview a selected pin and attach it to an organizer-owned plan. Public games remain available separately.
 - Open plan expense ledgers from a dedicated Expenses page; view spending by payer and exact split previews, including integer-paise rounding. Membership remains accessible.
 - No new runtime dependencies, API changes or schema changes.
+
+### UI 3.3 — motion and interaction (phase 2 preview)
+
+- Sticky landing chapter navigation with live reading progress, staggered hero entrance and scroll reveals.
+- Lightweight route arrival transitions without remounting page content or intercepting navigation.
+- Accessible loading skeletons for plans, availability, groups, sports, venue discovery, expenses, checklists and plan detail.
+- Poll and split-demo feedback, plus mobile navigation that keeps the active destination in view.
+- Respects both system reduced-motion preferences and the in-app motion setting. Uses native CSS and browser animation APIs; no new runtime dependencies or backend changes.

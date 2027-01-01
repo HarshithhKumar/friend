@@ -1,5 +1,6 @@
 "use client";
 
+import { PullupSkeleton } from "@/components/pullup-skeleton";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ExternalLink, MapPin, Search, Trophy } from "lucide-react";
@@ -50,7 +51,7 @@ export default function DiscoverPage() {
   }
   return <FriendShell>
     <div className="pullup-page-heading"><div><p>Venue discovery</p><h1>Drop the coordinates.</h1><span>Find a real place for your next link-up and attach it to a meetup.</span></div><Link href="/games" className="friend-btn friend-btn-secondary"><Trophy size={17}/> Public games <ArrowRight size={16}/></Link></div>
-    {auth === "guest" ? <div className="friend-card p-6"><h2 className="text-xl font-bold">Sign in to discover venues</h2><Link href="/login?next=%2Fdiscover" className="friend-btn friend-btn-primary mt-4">Sign in</Link></div> : auth === "loading" ? <div className="friend-card p-6" role="status">Loading venue search…</div> : auth === "error" ? <p role="alert" className="friend-error">Unable to load your account and plans. Refresh to try again.</p> : <>
+    {auth === "guest" ? <div className="friend-card p-6"><h2 className="text-xl font-bold">Sign in to discover venues</h2><Link href="/login?next=%2Fdiscover" className="friend-btn friend-btn-primary mt-4">Sign in</Link></div> : auth === "loading" ? <PullupSkeleton label="Loading venue search…" variant="detail" /> : auth === "error" ? <p role="alert" className="friend-error">Unable to load your account and plans. Refresh to try again.</p> : <>
       <form onSubmit={search} className="v32-venue-search"><label htmlFor="venue-search"><Search size={23}/><span>Where are we going?</span></label><div><input className="friend-input" id="venue-search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="e.g. badminton courts in Hyderabad" minLength={3} maxLength={120} required disabled={saving}/><FriendButton type="submit" disabled={searching || saving}>{searching ? "Searching…" : "Search venues"}</FriendButton></div><p>Search by name, activity or area. Confirm opening hours and bookings directly with the venue.</p></form>
       {error && <p role="alert" className="friend-error mt-4">{error}</p>}
       <div className="v32-venue-layout mt-5">

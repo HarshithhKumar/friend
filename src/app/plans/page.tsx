@@ -1,4 +1,5 @@
 "use client";
+import { PullupSkeleton } from "@/components/pullup-skeleton";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -160,9 +161,7 @@ export default function Plans() {
             </div>
           )}
           {loading ? (
-            <div className="friend-card mt-6 p-8 text-sm text-slate-400">
-              Loading your plans…
-            </div>
+            <PullupSkeleton label="Loading your plans…" variant="plans" />
           ) : error ? null : plans.length === 0 ? (
             <section className="friend-card mx-auto mt-8 max-w-xl p-8 text-center sm:p-10">
               <CalendarDays aria-hidden="true" className="mx-auto h-9 w-9" />

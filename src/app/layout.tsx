@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { PullupRouteMotion } from "@/components/pullup-route-motion";
 import { Footer, Navbar } from "@/components/navbar";
 import { getSessionUser } from "@/lib/auth";
 import "./globals.css";
@@ -50,7 +51,7 @@ async function RootContent({ children }: { children: React.ReactNode }) {
       <Navbar user={user} />
       <div className={user ? "dashboard-main max-md:ml-0 max-md:w-full" : "min-h-[calc(100vh-64px)]"}>
         <main className="dashboard-content min-h-[calc(100vh-120px)]">
-          {children}
+          <PullupRouteMotion>{children}</PullupRouteMotion>
         </main>
         {!user && <Footer />}
       </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CalendarDays, CircleUserRound, Clock3, Compass, ReceiptIndianRupee, CheckSquare, Plus, Trophy, Users } from "lucide-react";
@@ -20,6 +21,16 @@ const links = [
 
 export function DashboardNavigation({ user }: { user: SessionUser }) {
   const pathname = usePathname();
+  const dock = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = dock.current;
+    const selected = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!nav || !selected || nav.scrollWidth <= nav.clientWidth) return;
+    const left = selected.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft;
+    const target = left - (nav.clientWidth - selected.offsetWidth) / 2;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.motion === "reduce";
+    nav.scrollTo({ left: target, behavior: reduced ? "instant" : "smooth" });
+  }, [pathname]);
   return (
     <header className="v3-app-header">
       <div className="v3-app-header-inner">
@@ -36,7 +47,7 @@ export function DashboardNavigation({ user }: { user: SessionUser }) {
           </Link>
         </div>
       </div>
-      <nav className="v3-app-dock" aria-label="Main navigation">
+      <nav ref={dock} className="v3-app-dock" aria-label="Main navigation">
         {links.map(({ href, label, icon: Icon }) => {
           const active = pathname === href || pathname.startsWith(`${href}/`) || (href === "/discover" && (pathname === "/games" || pathname.startsWith("/games/")));
           return (

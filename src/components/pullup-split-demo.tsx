@@ -18,7 +18,7 @@ export function PullupSplitDemo() {
         <strong aria-live="polite">{people}</strong>
         <button type="button" aria-label="Add one person" disabled={people >= 8} onClick={() => setPeople(n => Math.min(8,n+1))}><Plus aria-hidden="true" size={18}/></button>
       </div>
-      <div className="v3-split-total"><span>Share per person</span><strong>{format.format(base / 100)}{remainder > 0 ? "–" + format.format((base+1)/100) : ""}</strong></div>
+      <div className="v3-split-total" aria-live="polite"><span>Share per person</span><strong key={people}>{format.format(base / 100)}{remainder > 0 ? "–" + format.format((base+1)/100) : ""}</strong></div>
       <div className="v3-split-people">{Array.from({length:people},(_,i)=><span key={i} aria-label={`Person ${i+1}: ${format.format((base + Number(i < remainder))/100)}`}>{i+1}</span>)}</div>
       <p className="v3-demo-note">Illustrative calculation only. No payment is initiated.</p>
     </div>
