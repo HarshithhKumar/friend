@@ -35,6 +35,7 @@ export default async function Landing() {
         <div>Less yapping. <span>More linking.</span></div>
         <a href="#how-it-works" aria-label="Discover how PullUp works"><ArrowDownRight aria-hidden="true" /></a>
       </div>
+      <PullupLandingEnhancer />
       <section id="how-it-works" className="v3-section v3-poll-section v3-reveal">
         <div className="v3-story-copy">
           <p className="v3-kicker"><CalendarDays aria-hidden="true" /> Find the overlap</p>
@@ -65,7 +66,7 @@ export default async function Landing() {
         </div>
         <PullupSplitDemo />
       </section>
-      <section className="v3-crew v3-reveal">
+      <section id="crew" className="v3-crew v3-reveal">
         <div className="v3-crew-photo"><Image src="/pullup-ui-v2/dinner-with-friends.png" alt="Friends sharing a meal together" fill sizes="(max-width: 767px) 100vw, 50vw" /></div>
         <div className="v3-crew-copy">
           <p className="v3-kicker"><Users aria-hidden="true" /> Bring the crew</p>
@@ -78,7 +79,6 @@ export default async function Landing() {
         <h2>See you<br />out there<span>.</span></h2>
         <Link href={start} className="v3-action v3-action-dark">Make a plan <ArrowRight aria-hidden="true" /></Link>
       </section>
-      <PullupLandingEnhancer />
     </div>
   );
 }

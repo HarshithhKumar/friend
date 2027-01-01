@@ -435,3 +435,57 @@ html[data-theme="dark"] .v32-roster-track span { background:var(--accent); }
 @media(prefers-reduced-motion:reduce) { .v32-sport-card,.v32-roster-track span { transition:none; } }
 html[data-motion="reduce"] .v32-sport-card,html[data-motion="reduce"] .v32-roster-track span { transition:none; }
 @media(max-width:600px) { .pullup-plan-tabs { display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr)); overflow:visible!important; } .pullup-plan-tabs .friend-tab { justify-content:center; min-width:0; white-space:normal; padding:10px 4px; font-size:12px; } }
+
+/* UI 3.3 — cinematic motion and predictable navigation. */
+.v33-route-content { min-width:0; }
+.v33-chapters { position:sticky; top:var(--v33-header-height,80px); z-index:30; display:flex; align-items:center; justify-content:center; gap:clamp(4px,2vw,24px); padding:8px 9px 11px; margin:12px 0; border:1px solid var(--border); border-radius:18px; background:var(--surface); box-shadow:0 6px 20px #1320180b; }
+.v33-chapters a { flex:0 1 auto; min-width:0; color:var(--muted); text-align:center; font-size:clamp(12px,1.4vw,15px); font-weight:750; padding:9px clamp(9px,2vw,22px); border-radius:100px; text-decoration:none; transition:color .18s,background .18s; }
+.v33-chapters a[aria-current="location"] { color:var(--v3-ink); background:var(--v3-lime); }
+.v33-chapters a:focus-visible { outline:2px solid #87a72b; outline-offset:2px; }
+.v33-progress { position:absolute; bottom:3px; left:12px; right:12px; height:3px; overflow:hidden; border-radius:100px; background:var(--surface-muted); }
+.v33-progress::after { content:""; display:block; width:100%; height:100%; border-radius:inherit; background:#9cbd2e; transform:scaleX(var(--v33-progress,0)); transform-origin:left; }
+html:has(.v3-landing) { scroll-padding-top:0; }
+.v3-landing section[id] { scroll-margin-top:calc(var(--v33-header-height, 130px) + var(--v33-rail-height, 58px) + 12px); }
+@media(prefers-reduced-motion:no-preference) { html:has(.v3-landing):not([data-motion="reduce"]) { scroll-behavior:smooth; } }
+.v33-loading-label { font-size:13px; font-weight:750; color:var(--muted); margin-bottom:12px; }
+.v33-skeleton-layout { display:grid; gap:12px; }
+.v33-skeleton-cards .v33-skeleton-layout { grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr)); }
+.v33-skeleton-card { display:flex; gap:16px; padding:20px; min-width:0; border:1px solid var(--border); border-radius:22px; background:var(--surface); }
+.v33-skeleton-cards .v33-skeleton-card { flex-direction:column; }
+.v33-placeholder { background:var(--surface-muted); position:relative; overflow:hidden; display:block; border-radius:9px; }
+.v33-placeholder::after { content:""; position:absolute; inset:0; background:linear-gradient(100deg,transparent 20%,#84977b22 48%,transparent 75%); transform:translateX(-100%); animation:v33-shimmer 1.65s ease-in-out infinite; }
+.v33-skeleton-art { width:72px; min-width:72px; height:72px; }
+.v33-skeleton-cards .v33-skeleton-art { width:100%; height:104px; }
+.v33-skeleton-lines { display:grid; gap:10px; align-content:center; flex:1; min-width:0; }
+.v33-skeleton-title { height:18px; width:60%; }
+.v33-skeleton-line { height:11px; width:90%; }
+.v33-skeleton-short { height:11px; width:42%; }
+.v33-skeleton-calendar { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; padding:16px; background:var(--surface); border:1px solid var(--border); border-radius:20px; }
+.v33-skeleton-calendar > span { min-height:38px; }
+.v33-skeleton-detail .v33-skeleton-card:first-child { min-height:150px; align-items:center; }
+@keyframes v33-shimmer { to { transform:translateX(100%); } }
+@keyframes v33-arrive { from { opacity:.68; translate:0 10px; } to { opacity:1; translate:0 0; } }
+@keyframes v33-pop { from { scale:.88; } to { scale:1; } }
+@media(prefers-reduced-motion:no-preference) {
+  html:not([data-motion="reduce"]) .v3-hero-copy > * { animation:v33-arrive .52s cubic-bezier(.22,.72,.24,1) both; }
+  html:not([data-motion="reduce"]) .v3-hero-copy > :nth-child(2) { animation-delay:60ms; }
+  html:not([data-motion="reduce"]) .v3-hero-copy > :nth-child(3) { animation-delay:120ms; }
+  html:not([data-motion="reduce"]) .v3-hero-copy > :nth-child(4) { animation-delay:180ms; }
+  html:not([data-motion="reduce"]) .v3-poll-choice[aria-pressed="true"] .v3-poll-check,
+  html:not([data-motion="reduce"]) .v3-split-total strong { animation:v33-pop .22s ease-out; }
+  html:not([data-motion="reduce"]) :is(.v32-sport-card,.v32-expense-link,.v3-plan-ticket):nth-child(-n+6) { animation:v33-arrive .28s ease-out; }
+  html:not([data-motion="reduce"]) :is(.v32-sport-card,.v32-expense-link,.v3-plan-ticket):nth-child(2n) { animation-delay:25ms; }
+  html:not([data-motion="reduce"]) :is(.v3-action,.v3-demo button,.v3-dock-link,.v31-stepper button):active:not(:disabled) { scale:.98; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .v33-placeholder::after { animation:none; display:none; }
+  .v33-chapters a { transition:none; }
+}
+html[data-motion="reduce"] .v33-placeholder::after { animation:none; display:none; }
+html[data-motion="reduce"] .v33-chapters a { transition:none; }
+@media(max-width:440px) {
+  .v33-chapters { gap:3px; padding-inline:5px; }
+  .v33-chapters a { padding-inline:9px; }
+  .v33-skeleton-card { padding:14px; gap:10px; }
+  .v33-skeleton-calendar > span { min-height:30px; }
+}

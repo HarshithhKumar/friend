@@ -1,4 +1,5 @@
 "use client";
+import { PullupSkeleton } from "@/components/pullup-skeleton";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Plus, Search, Users } from "lucide-react";
@@ -133,9 +134,7 @@ export default function Groups() {
             <p className="mb-4 text-sm text-slate-400">Joining your group…</p>
           )}
           {loading ? (
-            <div className="friend-card p-8 text-sm text-slate-400">
-              Loading your groups…
-            </div>
+            <PullupSkeleton label="Loading your groups…" variant="cards" />
           ) : (
             <div className="v32-workspace">
               <section className="space-y-4">

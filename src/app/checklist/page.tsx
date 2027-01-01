@@ -1,5 +1,6 @@
 "use client";
 
+import { PullupSkeleton } from "@/components/pullup-skeleton";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowRight, ClipboardList } from "lucide-react";
@@ -49,7 +50,7 @@ export default function ChecklistPage() {
       ) : error ? (
         <p role="alert" className="friend-error">{error}</p>
       ) : loading ? (
-        <div className="friend-card p-8 text-sm text-slate-400">Loading checklists…</div>
+        <PullupSkeleton label="Loading checklists…" variant="plans" />
       ) : (
         <div className="grid gap-3 md:grid-cols-2">
           {plans.length ? plans.map((plan) => (

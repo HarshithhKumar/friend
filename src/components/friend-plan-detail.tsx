@@ -1,4 +1,5 @@
 "use client";
+import { PullupSkeleton } from "@/components/pullup-skeleton";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
@@ -218,9 +219,7 @@ export function FriendPlanDetail({ id, initialTab = "time", invite = "" }: { id:
   if (loading)
     return (
       <FriendShell>
-        <div className="friend-card p-10 text-slate-300">
-          Opening your plan...
-        </div>
+        <PullupSkeleton label="Opening your plan..." variant="detail" />
       </FriendShell>
     );
   if (!detail)
