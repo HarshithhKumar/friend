@@ -2,13 +2,14 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { candidateTimes } from "@/lib/friend-schedule";
 import {
   ArrowLeft,
   ArrowRight,
   CalendarDays,
   Clock3,
   MapPin,
-  Sparkles,
+  Check,
   Users,
 } from "lucide-react";
 import {
@@ -22,6 +23,14 @@ const localInput = (date: Date) => {
   return d.toISOString().slice(0, 16);
 };
 type Group = { id: string; name: string };
+const steps = ["The plan", "The timing", "The crew", "Review"];
+const occasions = [
+  ["HANGOUT", "🎉", "Hangout"], ["SPORTS", "🏸", "Sports"],
+  ["TRIP", "🏕️", "Trip"], ["OTHER", "✨", "Other"],
+];
+const minutes = (value: string) => { const [h, m] = value.split(":").map(Number); return h * 60 + m; };
+const friendlyDate = (value: string) => value && Number.isFinite(new Date(value).getTime()) ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(value)) : "Not set";
+
 export default function NewPlan() {
   const router = useRouter();
   const [title, setTitle] = useState(""),
@@ -47,6 +56,8 @@ export default function NewPlan() {
     [checkingAccess, setCheckingAccess] = useState(true),
     [unauthenticated, setUnauthenticated] = useState(false),
     [returnTo, setReturnTo] = useState("/plans/new");
+  const [step, setStep] = useState(0);
+  const [stepError, setStepError] = useState("");
   useEffect(() => {
     Promise.resolve()
       .then(() => {
@@ -69,8 +80,36 @@ export default function NewPlan() {
       })
       .finally(() => setCheckingAccess(false));
   }, []);
+  function validation(which: number): string {
+    if (which === 0 && title.trim().length < 3) return "Give your plan a name of at least 3 characters.";
+    if (which === 1) {
+      const start = new Date(from), end = new Date(to);
+      if (!Number.isFinite(+start) || !Number.isFinite(+end) || +start < Date.now() - 3600000 || end <= start || +end - +start > 14 * 86400000) return "Choose a future time window of up to 14 days. The latest time must be after the earliest.";
+      const morning = minutes(dailyFrom), evening = minutes(dailyTo);
+      if (!Number.isFinite(morning) || !Number.isFinite(evening) || morning > 1380 || evening < 60 || evening - morning < duration) return "Your preferred hours need to fit the entire meetup duration.";
+      const slots = candidateTimes(start, end, duration, 60, 121, { dailyStartMinute: morning, dailyEndMinute: evening, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Kolkata" });
+      if (!slots.length || slots.length > 120) return "Adjust the date range or preferred hours to create between 1 and 120 voting options.";
+    }
+    if (which === 2) {
+      if (!Number.isInteger(min) || !Number.isInteger(max) || min < 1 || max > 100 || min > max) return "Choose a minimum and maximum of 1–100 friends, with minimum no greater than maximum.";
+      if (budget && (!Number.isFinite(Number(budget)) || Number(budget) < 0 || Number(budget) > 1000000)) return "Enter a group budget between ₹0 and ₹10,00,000.";
+    }
+    return "";
+  }
+  function moveTo(next: number) {
+    setStep(next);
+    setStepError("");
+  }
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (saving) return;
+    const issue = validation(step);
+    if (issue) { setStepError(issue); return; }
+    if (step < 3) { moveTo(step + 1); return; }
+    for (let i = 0; i < 3; i++) {
+      const issue = validation(i);
+      if (issue) { setStep(i); setStepError(issue); return; }
+    }
     setSaving(true);
     setError("");
     try {
@@ -118,7 +157,7 @@ export default function NewPlan() {
       </Link>
       <div className="pullup-page-heading">
         <div>
-          <p>02 / NEW PLAN</p>
+          <p>Make a meetup</p>
           <h1>Cook up a plan.</h1>
           <span>Start with the basics. Your friends can vote on the rest.</span>
         </div>
@@ -146,12 +185,18 @@ export default function NewPlan() {
       ) : (
       <form
         onSubmit={submit}
-        className="pullup-plan-form mx-auto grid max-w-4xl gap-6 max-md:w-full max-md:max-w-none max-md:grid-cols-1 lg:grid-cols-[1.5fr_0.8fr]"
+        className="v31-wizard"
       >
-        <div className="friend-card space-y-6 p-6 sm:p-8">
+        <div className="v31-wizard-main">
+          <ol className="v31-stepper" aria-label="Plan creation progress">
+            {steps.map((label, index) => <li key={label}><button type="button" disabled={index > step || saving} aria-current={index === step ? "step" : undefined} onClick={() => moveTo(index)}><span>{index < step ? <Check size={15} /> : index + 1}</span><b>{label}</b></button></li>)}
+          </ol>
+          <div className="friend-card v31-step-card space-y-6" key={step}>
+          <div><p className="v31-step-count">Step {step + 1} of 4</p><h2>{["What are we doing?", "When are we free?", "Who’s pulling up?", "Ready to send it?"][step]}</h2></div>
+          {step === 0 && <>
           <div>
-            <label className="friend-label">Give your plan a name</label>
-            <input
+            <label className="friend-label" htmlFor="plan-title">Give your plan a name</label>
+              <input id="plan-title"
               className="friend-input"
               required
               minLength={3}
@@ -162,19 +207,15 @@ export default function NewPlan() {
             />
           </div>
           <div>
-            <label className="friend-label">What&apos;s the occasion?</label>
+            <p className="friend-label">What&apos;s the occasion?</p>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              {[
-                ["HANGOUT", "🎉", "Hangout"],
-                ["SPORTS", "🏸", "Sports"],
-                ["TRIP", "🏕️", "Trip"],
-                ["OTHER", "✨", "Other"],
-              ].map(([v, emoji, label]) => (
+              {occasions.map(([v, emoji, label]) => (
                 <button
                   key={v}
                   type="button"
                   onClick={() => setKind(v)}
-                  className={`rounded-[10px] border p-4 text-center transition ${kind === v ? "border-[#24382B] bg-[#EEF3D9] text-[#24382B]" : "border-[#24382B]/10 bg-[#FBFAF5] text-slate-400 hover:border-[#24382B]/30"}`}
+                  aria-pressed={kind === v}
+                  className="v31-kind"
                 >
                   <span className="block text-2xl">{emoji}</span>
                   <span className="mt-2 block text-xs font-semibold">
@@ -185,8 +226,8 @@ export default function NewPlan() {
             </div>
           </div>
           <div>
-            <label className="friend-label">More details (optional)</label>
-            <textarea
+            <label className="friend-label" htmlFor="plan-details">More details (optional)</label>
+              <textarea id="plan-details"
               className="friend-input min-h-24 resize-y"
               value={desc}
               onChange={(e) => setDesc(e.target.value)}
@@ -194,12 +235,15 @@ export default function NewPlan() {
               placeholder="Anything your friends should know?"
             />
           </div>
+          </>}
+          {step === 1 && <>
+          <p className="v31-help">Pick a date range up to 14 days. Friends will vote on the hourly options inside your preferred hours.</p>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="friend-label">
+              <label className="friend-label" htmlFor="plan-start">
                 Earliest possible date/time
               </label>
-              <input
+              <input id="plan-start"
                 type="datetime-local"
                 className="friend-input"
                 required
@@ -208,8 +252,8 @@ export default function NewPlan() {
               />
             </div>
             <div>
-              <label className="friend-label">Latest possible date/time</label>
-              <input
+              <label className="friend-label" htmlFor="plan-end">Latest possible date/time</label>
+              <input id="plan-end"
                 type="datetime-local"
                 className="friend-input"
                 required
@@ -220,10 +264,10 @@ export default function NewPlan() {
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="friend-label">
+              <label className="friend-label" htmlFor="plan-daily-start">
                 Preferred hours (each day, from)
               </label>
-              <input
+              <input id="plan-daily-start"
                 type="time"
                 className="friend-input"
                 value={dailyFrom}
@@ -231,8 +275,8 @@ export default function NewPlan() {
               />
             </div>
             <div>
-              <label className="friend-label">Preferred hours (to)</label>
-              <input
+              <label className="friend-label" htmlFor="plan-daily-end">Preferred hours (to)</label>
+              <input id="plan-daily-end"
                 type="time"
                 className="friend-input"
                 value={dailyTo}
@@ -242,8 +286,8 @@ export default function NewPlan() {
           </div>
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
-              <label className="friend-label">Duration</label>
-              <select
+              <label className="friend-label" htmlFor="plan-duration">Duration</label>
+              <select id="plan-duration"
                 className="friend-input"
                 value={duration}
                 onChange={(e) => setDuration(Number(e.target.value))}
@@ -255,9 +299,13 @@ export default function NewPlan() {
                 ))}
               </select>
             </div>
+          </div>
+          </>}
+          {step === 2 && <>
+          <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="friend-label">Minimum friends</label>
-              <input
+              <label className="friend-label" htmlFor="plan-minimum">Minimum friends</label>
+              <input id="plan-minimum"
                 className="friend-input"
                 type="number"
                 min="1"
@@ -267,8 +315,8 @@ export default function NewPlan() {
               />
             </div>
             <div>
-              <label className="friend-label">Max friends</label>
-              <input
+              <label className="friend-label" htmlFor="plan-12546">Max friends</label>
+              <input id="plan-12546"
                 className="friend-input"
                 type="number"
                 min="1"
@@ -279,10 +327,10 @@ export default function NewPlan() {
             </div>
           </div>
           <div>
-            <label className="friend-label">
+            <label className="friend-label" htmlFor="plan-12914">
               Approx. group budget (₹, optional)
             </label>
-            <input
+              <input id="plan-12914"
               type="number"
               min="0"
               max="1000000"
@@ -303,8 +351,8 @@ export default function NewPlan() {
             Automatically confirm once enough people vote YES
           </label>
           <div>
-            <label className="friend-label">Add to a group (optional)</label>
-            <select
+            <label className="friend-label" htmlFor="plan-13735">Add to a group (optional)</label>
+              <select id="plan-13735"
               className="friend-input"
               value={groupId}
               onChange={(e) => setGroupId(e.target.value)}
@@ -317,45 +365,40 @@ export default function NewPlan() {
               ))}
             </select>
           </div>
-          {error && <p className="friend-error">{error}</p>}
-          <FriendButton type="submit" disabled={saving}>
-            {saving ? "Cooking…" : "Cook up a plan"}
-            <ArrowRight className="h-4 w-4" />
-          </FriendButton>
-        </div>
-        <aside className="space-y-4">
-          <div className="friend-card p-6">
-            <div className="mb-5 flex h-10 w-10 items-center justify-center rounded-[10px] bg-[#E8EBE1] text-[#536747]">
-              <Sparkles />
-            </div>
-            <h2 className="text-lg font-bold text-white">
-              Here&apos;s the flow
-            </h2>
-            <div className="mt-5 space-y-5">
-              {[
-                { icon: CalendarDays, text: "Create a flexible date range" },
-                {
-                  icon: Users,
-                  text: "Invite friends by sharing a private link",
-                },
-                { icon: Clock3, text: "Compare votes and lock in a time" },
-                { icon: MapPin, text: "Choose a venue and split costs" },
-              ].map(({ icon: Icon, text }, i) => (
-                <div key={i} className="flex items-start gap-3">
-                  <span className="rounded-lg bg-[#E8EBE1] p-2 text-[#536747]">
-                    <Icon className="h-4 w-4" />
-                  </span>
-                  <p className="pt-1 text-sm leading-6 text-slate-300">
-                    {text}
-                  </p>
-                </div>
-              ))}
-            </div>
+          </>}
+          {step === 3 && <div className="v31-review">
+            <div><span>Occasion</span><strong>{occasions.find(([v]) => v === kind)?.[2]}</strong></div>
+            <div><span>Poll window</span><strong>{friendlyDate(from)} – {friendlyDate(to)}</strong></div>
+            <div><span>Preferred hours</span><strong>{dailyFrom}–{dailyTo} · {duration} min</strong></div>
+            <div><span>Attendance</span><strong>{min}–{max} friends</strong></div>
+            <div><span>Budget</span><strong>{budget ? "₹" + Number(budget).toLocaleString("en-IN") : "Not set"}</strong></div>
+            <div><span>Group</span><strong>{groups.find(g => g.id === groupId)?.name || "Share individually"}</strong></div>
+            <div><span>Automatic confirmation</span><strong>{autoConfirm ? "On" : "Off"}</strong></div>
+            {desc && <div><span>Details</span><strong>{desc}</strong></div>}
+          </div>}
+          {stepError && <p role="alert" className="friend-error">{stepError}</p>}
+          {error && <p role="alert" className="friend-error">{error}</p>}
+          <div className="v31-wizard-actions">
+            {step > 0 && <FriendButton type="button" variant="secondary" onClick={() => moveTo(step - 1)} disabled={saving}><ArrowLeft size={16}/> Back</FriendButton>}
+            <FriendButton type="submit" disabled={saving}>
+              {saving ? "Cooking…" : step === 3 ? "Create availability poll" : "Continue"} <ArrowRight size={16}/>
+            </FriendButton>
           </div>
-          <p className="px-2 text-xs leading-5 text-slate-500">
-            Your invites are private. Only people you invite and who join can
-            see the group&apos;s details and expenses.
-          </p>
+          </div>
+        </div>
+        <aside className="v31-preview">
+          <div className="v31-ticket-preview">
+            <div className="v31-ticket-preview-top"><span>YOUR NEXT LINK-UP</span><span>{occasions.find(([v]) => v === kind)?.[1]}</span></div>
+            <h2>{title.trim() || "Your plan goes here"}</h2>
+            <p>{occasions.find(([v]) => v === kind)?.[2]} · {duration} min</p>
+            <div className="v31-ticket-preview-details"><CalendarDays size={18}/><span>{friendlyDate(from)}</span><Users size={18}/><span>{min}–{max} friends</span></div>
+          </div>
+          <div className="friend-card p-5 v31-how">
+            <h3>What happens next?</h3>
+            <p><Users size={17}/> Invite the crew with a private link.</p>
+            <p><Clock3 size={17}/> Vote on the best time together.</p>
+            <p><MapPin size={17}/> Pick a venue and split costs.</p>
+          </div>
         </aside>
       </form>
       )}
