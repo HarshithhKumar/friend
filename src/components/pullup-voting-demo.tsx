@@ -1,34 +1,33 @@
 "use client";
-
 import { useState } from "react";
+import { Check, CalendarDays } from "lucide-react";
+
+const options = [
+  { day: "Fri", time: "7 PM", votes: 2 },
+  { day: "Sat", time: "5 PM", votes: 4 },
+  { day: "Sun", time: "11 AM", votes: 3 },
+];
 
 export function PullupVotingDemo() {
-  const [selected, setSelected] = useState("SAT");
-  const options = [
-    ["FRI", "9", "YES", "3"],
-    ["SAT", "10", "BEST", "5"],
-    ["SUN", "11", "MAYBE", "2"],
-  ] as const;
-
+  const [selected, setSelected] = useState<string | null>(null);
+  const ranked = options.map((option) => ({ ...option, total: option.votes + Number(selected === option.day) }));
+  const bestCount = Math.max(...ranked.map((option) => option.total));
   return (
-    <div className="pullup-vote-demo pullup-reveal">
-      <div className="pullup-chat-transition" aria-label="Group chat transforming into a poll">
-        <span className="pullup-chat-bubble">“Same time this weekend?”</span>
-        <span className="pullup-chat-bubble is-lime">Dropped a poll instead ↘</span>
+    <div className="v3-demo v3-poll-demo">
+      <div className="v3-demo-top"><span>Try a sample poll</span><CalendarDays aria-hidden="true" /></div>
+      <div className="v3-chat-sample">
+        <span>Saturday?</span><span>Working 😭</span><span>Time for a poll.</span>
       </div>
-      {options.map(([day, date, status, votes]) => (
-        <button
-          className={`pullup-vote-option ${selected === day ? "is-selected" : ""}`}
-          type="button"
-          key={day}
-          aria-pressed={selected === day}
-          onClick={() => setSelected(day)}
-        >
-          <span><small>{day}</small><strong>{date}</strong></span>
-          <span className={status === "BEST" ? "is-best" : ""}>{status}</span>
-          <b>{selected === day ? "Your pick" : `${votes} votes`}</b>
+      <div className="v3-demo-title"><h3>Weekend hangout</h3><p>Pick a time and watch the votes change.</p></div>
+      {ranked.map(({ day, time, total }) => (
+        <button className="v3-poll-choice" type="button" key={day} aria-pressed={selected === day} onClick={() => setSelected((previous) => previous === day ? null : day)}>
+          <span className="v3-poll-day">{day}<small>{time}</small></span>
+          <span className="v3-poll-track"><span style={{width: `${total / 6 * 100}%`}} /></span>
+          <span className="v3-poll-count">{total} votes{total === bestCount && <small>Leading</small>}</span>
+          <span className="v3-poll-check">{selected === day && <Check aria-hidden="true" size={16} />}</span>
         </button>
       ))}
+      <p className="v3-demo-note" aria-live="polite">{selected ? `Your demo vote: ${selected}. No account needed.` : "This demo does not create or save a real poll."}</p>
     </div>
   );
 }

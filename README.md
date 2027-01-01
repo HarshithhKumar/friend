@@ -17,6 +17,12 @@
   </p>
 </div>
 
+## PullUp UI 3.0 — preview
+
+This experimental frontend branch keeps the existing scheduling, group, venue, expense, settlement and authentication APIs unchanged. It introduces a photo-led landing page, horizontal navigation, responsive event-ticket cards, revised light/dark surfaces, and motion that respects reduced-motion preferences. Try the clearly labeled sample poll and bill-split controls before creating an account; they do not save a plan or initiate a payment.
+
+The previous UI 2.0 remains available on its own branch. The UI 3.0 preview should be reviewed before merging into the production branch.
+
 ## PullUp UI 2.0
 
 The redesigned landing page lets you try a group vote before you sign in. Responsive layouts carry the same design through sign-in, groups, availability, and plan creation. Light and dark themes are supported, and the landing page respects reduced-motion preferences.

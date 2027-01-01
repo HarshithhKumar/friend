@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Footer, Navbar } from "@/components/navbar";
 import { getSessionUser } from "@/lib/auth";
 import "./globals.css";
+import "./pullup-v3.css";
 export const metadata: Metadata = {
   title: {
     default: "pullup — Make it out of the group chat.",
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#F5F4ED",
+  themeColor: "#F7F5EF",
 };
 export default function RootLayout({
   children,
@@ -31,7 +32,7 @@ export default function RootLayout({
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(()=>{let t;try{const s=localStorage.getItem("pullup-theme");t=s==="light"||s==="dark"?s:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch{t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t;let m;try{m=localStorage.getItem("pullup-motion")}catch{}document.documentElement.dataset.motion=m==="reduce"?"reduce":"standard";const c=document.querySelector('meta[name="theme-color"]');if(c)c.content=t==="dark"?"#141D17":"#F5F4ED"})()`,
+            __html: `(()=>{let t;try{const s=localStorage.getItem("pullup-theme");t=s==="light"||s==="dark"?s:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}catch{t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t;let m;try{m=localStorage.getItem("pullup-motion")}catch{}document.documentElement.dataset.motion=m==="reduce"?"reduce":"standard";const c=document.querySelector('meta[name="theme-color"]');if(c)c.content=t==="dark"?"#121810":"#F7F5EF"})()`,
           }}
         />
       </head>
