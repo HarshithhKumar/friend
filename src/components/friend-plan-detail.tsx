@@ -549,6 +549,8 @@ export function FriendPlanDetail({ id, initialTab = "time", invite = "" }: { id:
                             {(["YES", "MAYBE", "NO"] as const).map((choice) => (
                               <button
                                 key={choice}
+                                aria-pressed={votes[o.id] === choice}
+                                data-choice={choice}
                                 disabled={plan.status !== "POLLING"}
                                 onClick={() =>
                                   setVotes((prev) => ({
@@ -557,7 +559,7 @@ export function FriendPlanDetail({ id, initialTab = "time", invite = "" }: { id:
                                   }))
                                 }
                                 className={cx(
-                                  "rounded-lg border px-3 py-1.5 text-xs font-semibold transition",
+                                  "v34-vote rounded-lg border px-3 py-1.5 text-xs font-semibold transition",
                                   votes[o.id] === choice
                                     ? choice === "YES"
                                       ? "border-emerald-400 bg-emerald-500/20 text-emerald-200"
@@ -1044,7 +1046,7 @@ function VenuePanel({
             max="90"
             step="any"
             required
-            placeholder="Latitude"
+            aria-label="Latitude" placeholder="Latitude"
             value={manualLat}
             onChange={(e) => setManualLat(e.target.value)}
           />
@@ -1055,7 +1057,7 @@ function VenuePanel({
             max="180"
             step="any"
             required
-            placeholder="Longitude"
+            aria-label="Longitude" placeholder="Longitude"
             value={manualLng}
             onChange={(e) => setManualLng(e.target.value)}
           />
@@ -1140,10 +1142,10 @@ function VenuePanel({
       )}
       {owner ? (
         <div>
-          <label className="friend-label">Rain plan / backup location</label>
+          <label className="friend-label" htmlFor="plan-backup-note">Rain plan / backup location</label>
           <textarea
             className="friend-input min-h-24"
-            value={backup}
+            id="plan-backup-note" value={backup}
             onChange={(e) => setBackup(e.target.value)}
             maxLength={300}
             placeholder="If it rains, we'll meet at the indoor court instead."
@@ -1535,7 +1537,7 @@ function MoneyPanel({
                       value={reference}
                       onChange={(e) => setReference(e.target.value)}
                       maxLength={100}
-                      placeholder="Optional UPI reference / transaction ID"
+                      aria-label="Optional UPI reference or transaction ID" placeholder="Optional UPI reference / transaction ID"
                     />
                   )}
                   {!payUrl && t.fromId === userId && (
@@ -1609,13 +1611,13 @@ function MoneyPanel({
           )}
         </div>
         <div className="mt-5 border-t border-white/10 pt-5">
-          <label className="friend-label">
+          <label className="friend-label" htmlFor="plan-upi">
             My UPI ID (visible to joined plan members)
           </label>
           <div className="flex gap-2">
             <input
               className="friend-input flex-1"
-              placeholder="name@bank"
+              id="plan-upi" placeholder="name@bank"
               value={upi}
               onChange={(e) => setUpi(e.target.value)}
             />
@@ -1707,7 +1709,7 @@ function ChecklistPanel({
           maxLength={140}
           value={label}
           onChange={(e) => setLabel(e.target.value)}
-          placeholder="e.g. Bring badminton rackets"
+          aria-label="New checklist item" placeholder="e.g. Bring badminton rackets"
         />
         <FriendButton type="submit" disabled={busy}>
           <Plus className="h-4 w-4" /> Add
@@ -1725,6 +1727,8 @@ function ChecklistPanel({
               className="flex flex-wrap items-center gap-3 rounded-xl border border-white/10 p-3"
             >
               <button
+                aria-label={`Complete ${item.label}`}
+                aria-pressed={item.done}
                 disabled={busy}
                 onClick={() =>
                   action(
@@ -1771,7 +1775,7 @@ function ChecklistPanel({
               </button>
               {(item.creatorId === userId || plan.ownerId === userId) && (
                 <button
-                  aria-label="Delete item"
+                  aria-label={`Delete ${item.label}`}
                   className="text-slate-500 hover:text-rose-300"
                   disabled={busy}
                   onClick={() =>

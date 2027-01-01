@@ -12,7 +12,7 @@ export default async function Landing() {
   return (
     <div className="v3-landing">
       <section className="v3-hero">
-        <Image src="/pullup-ui-v2/court-crew.png" alt="" fill sizes="100vw" priority className="v3-hero-image" />
+        <Image src="/pullup-ui-v2/court-crew.webp" alt="" fill sizes="(min-width: 1600px) 1504px, 92vw" preload className="v3-hero-image" />
         <div className="v3-hero-shade" />
         <div className="v3-hero-inner">
           <div className="v3-hero-copy">
@@ -47,7 +47,7 @@ export default async function Landing() {
       </section>
       <section id="venue" className="v3-place v3-reveal">
         <div className="v3-place-photo">
-          <Image src="/pullup-ui-v2/lifestyle-football.png" alt="Friends enjoying an outdoor football session" fill sizes="(max-width: 767px) 100vw, 58vw" />
+          <Image src="/pullup-ui-v2/lifestyle-football.webp" alt="Friends enjoying an outdoor football session" fill sizes="(max-width: 767px) 100vw, 58vw" />
           <div className="v3-place-tag"><MapPin aria-hidden="true" /> Good times are out there.</div>
         </div>
         <div className="v3-place-content">
@@ -67,7 +67,7 @@ export default async function Landing() {
         <PullupSplitDemo />
       </section>
       <section id="crew" className="v3-crew v3-reveal">
-        <div className="v3-crew-photo"><Image src="/pullup-ui-v2/dinner-with-friends.png" alt="Friends sharing a meal together" fill sizes="(max-width: 767px) 100vw, 50vw" /></div>
+        <div className="v3-crew-photo"><Image src="/pullup-ui-v2/dinner-with-friends.webp" alt="Friends sharing a meal together" fill sizes="(max-width: 767px) 100vw, 50vw" /></div>
         <div className="v3-crew-copy">
           <p className="v3-kicker"><Users aria-hidden="true" /> Bring the crew</p>
           <h2>Plans are better<br />with <em>people.</em></h2>

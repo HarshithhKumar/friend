@@ -16,17 +16,9 @@ export default async function RegisterPage({ searchParams }: RegisterPageProps) 
   if (await requireActiveUser()) redirect("/plans");
 
   return (
-    <main className="pullup-auth">
-      <section className="pullup-auth-editorial">
-        <PullUpLogo size={44} />
-        <p className="pullup-section-index" style={{ color: "#d6f654", marginTop: 38 }}>THE OFFLINE CLUB / 01</p>
-        <h2>Good plans.<br />Better company.</h2>
-        <div className="pullup-auth-editorial-image">
-          <Image src="/pullup-ui-v2/dinner-with-friends.png" alt="Friends sharing a meal" fill sizes="48vw" />
-        </div>
-      </section>
+    <div className="pullup-auth">
       <section className="pullup-auth-form">
-        <p className="pullup-section-index">11 / CREATE ACCOUNT</p>
+        <p className="pullup-section-index">Create account</p>
         <h1>Join the circle.</h1>
         <p>Make plans with friends, share calendars and split group costs.</p>
         <div className="auth-card">
@@ -37,6 +29,14 @@ export default async function RegisterPage({ searchParams }: RegisterPageProps) 
         </div>
         <Link href="/" className="friend-btn friend-btn-secondary mt-5 w-fit">← Back to landing</Link>
       </section>
-    </main>
+      <section className="pullup-auth-editorial">
+        <PullUpLogo size={44} />
+        <p className="pullup-section-index" style={{ color: "#d6f654", marginTop: 38 }}>THE OFFLINE CLUB</p>
+        <h2>Good plans.<br />Better company.</h2>
+        <div className="pullup-auth-editorial-image">
+          <Image src="/pullup-ui-v2/dinner-with-friends.webp" alt="Friends sharing a meal" fill sizes="(max-width: 767px) 90vw, 48vw" />
+        </div>
+      </section>
+    </div>
   );
 }
