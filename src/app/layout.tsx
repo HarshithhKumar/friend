@@ -48,9 +48,10 @@ async function RootContent({ children }: { children: React.ReactNode }) {
   const user = await getSessionUser();
   return (
     <div className={user ? "dashboard-layout" : "min-h-screen"}>
+      <a className="v34-skip-link" href="#main-content">Skip to content</a>
       <Navbar user={user} />
       <div className={user ? "dashboard-main max-md:ml-0 max-md:w-full" : "min-h-[calc(100vh-64px)]"}>
-        <main className="dashboard-content min-h-[calc(100vh-120px)]">
+        <main id="main-content" tabIndex={-1} className="dashboard-content min-h-[calc(100vh-120px)]">
           <PullupRouteMotion>{children}</PullupRouteMotion>
         </main>
         {!user && <Footer />}

@@ -42,7 +42,7 @@ export function DashboardNavigation({ user }: { user: SessionUser }) {
           <Link href="/account" className="v3-user" aria-label={`Account: ${user.name}`}>
             <span>{user.name.charAt(0).toUpperCase()}</span><b>{user.name}</b>
           </Link>
-          <Link href="/plans/new" className="v3-action v3-nav-create" aria-label="Create a plan">
+          <Link href="/plans/new" className="v3-action v3-nav-create" aria-label="New plan">
             <Plus aria-hidden="true" size={20} /><span>New plan</span>
           </Link>
         </div>
