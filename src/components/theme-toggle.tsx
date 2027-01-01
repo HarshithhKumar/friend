@@ -40,7 +40,7 @@ export function ThemeToggle() {
     document.documentElement.dataset.theme = next;
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", next === "dark" ? "#141D17" : "#F5F4ED");
+      ?.setAttribute("content", next === "dark" ? "#121810" : "#F7F5EF");
     setTheme(next);
     window.dispatchEvent(new Event("pullup-theme-change"));
     try {

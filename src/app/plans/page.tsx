@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
@@ -12,7 +11,6 @@ import {
 import {
   FriendShell,
   FriendLink,
-  FriendStat,
   dateTime,
   requestJSON,
   RequestError,
@@ -38,50 +36,21 @@ function PlanCard({ plan }: { plan: Plan }) {
   );
   const slot = selected?.startsAt ?? plan.startWindow;
   const isPoll = plan.status === "POLLING";
+  const date = new Date(slot);
   return (
-    <Link
-      href={`/plans/${plan.id}`}
-      className="friend-card pullup-plan-card group block p-4 transition-colors hover:border-[#24382B]/35 sm:p-5"
-    >
-      {plan.status === "CONFIRMED" && (
-        <Image
-          className="pullup-plan-photo"
-          src="/pullup-ui-v2/lifestyle-football.png"
-          alt=""
-          width={446}
-          height={210}
-        />
-      )}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="friend-chip">{plan.kind.toLowerCase()}</span>
-        <span
-          className={`friend-chip ${plan.status === "CONFIRMED" ? "friend-chip-green" : ""}`}
-        >
-          {isPoll
-            ? "Poll open"
-            : plan.status === "CONFIRMED"
-              ? "WE ARE SO BACK."
-              : plan.status.toLowerCase()}
-        </span>
+    <Link href={`/plans/${plan.id}`} className="v3-plan-ticket group" data-status={plan.status}>
+      <div className="v3-plan-ticket-date">
+        <span>{new Intl.DateTimeFormat("en-IN", { month: "short" }).format(date)}</span>
+        <strong>{date.getDate()}</strong>
+        <small>{new Intl.DateTimeFormat("en-IN", { weekday: "short" }).format(date)}</small>
       </div>
-      <h3 className="mt-4 text-lg font-bold text-white">{plan.title}</h3>
-      <p className="mt-2 flex items-center gap-2 text-sm text-slate-400">
-        <CalendarDays aria-hidden="true" className="h-4 w-4 shrink-0" />
-        {dateTime(slot)}
-      </p>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#24382B]/10 pt-3">
-        <span className="flex items-center gap-2 text-sm text-slate-400">
-          <Users aria-hidden="true" className="h-4 w-4" />
-          {plan.memberCount} {plan.memberCount === 1 ? "person" : "people"}
-        </span>
-        <span className="inline-flex items-center gap-1 text-sm font-semibold text-[#24382B]">
-          {isPoll ? "Vote on times" : "View event"}
-          <ArrowRight
-            aria-hidden="true"
-            className="h-4 w-4 transition-transform group-hover:translate-x-1"
-          />
-        </span>
+      <div className="v3-plan-ticket-info">
+        <div className="v3-plan-ticket-meta"><span>{plan.kind.toLowerCase()}</span><span className="v3-plan-status">{isPoll ? "Poll open" : plan.status === "CONFIRMED" ? "Confirmed" : plan.status.toLowerCase()}</span></div>
+        <h3>{plan.title}</h3>
+        <p>{isPoll ? "Window starts · " : ""}{dateTime(slot)}</p>
+        <div className="v3-plan-ticket-people"><Users aria-hidden="true" size={15} /> {plan.memberCount} {plan.memberCount === 1 ? "person" : "people"} · {isPoll ? "Vote on times" : "View plan"}</div>
       </div>
+      <ArrowRight aria-hidden="true" className="v3-ticket-arrow" />
     </Link>
   );
 }
@@ -140,16 +109,14 @@ export default function Plans() {
 
   return (
     <FriendShell>
-      <div className="pullup-dashboard-heading">
+      <div className="v3-dashboard-intro">
         <div>
-          <p>01 / THE OFFLINE CLUB</p>
-          <h1>What’s the move?</h1>
-          <span>Your plans, the gang, and everything in between.</span>
+          <p className="v3-kicker"><span className="v3-live-dot" /> Your social calendar</p>
+          <h1>What’s the <em>move?</em></h1>
+          <p>Make room for the things that matter.</p>
         </div>
         {!unauthenticated && (
-          <FriendLink href="/plans/new">
-            <Plus aria-hidden="true" className="h-4 w-4" /> Cook up a plan
-          </FriendLink>
+          <FriendLink href="/plans/new"><Plus aria-hidden="true" className="h-4 w-4" /> Cook up a plan</FriendLink>
         )}
       </div>
 
@@ -175,18 +142,19 @@ export default function Plans() {
       ) : (
         <>
           {error && <p role="alert" className="friend-error mb-5">{error}</p>}
-          {!loading && plans.length > 0 && (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <FriendStat icon={CalendarDays} label="All plans" value={plans.length} />
-            <FriendStat icon={Clock3} label="Polls to answer" value={polls.length} />
-            <FriendStat icon={Users} label="Upcoming events" value={upcoming.length} />
-          </div>
+          {!loading && !error && (
+            <div className="v3-dashboard-summary">
+              <div><CalendarDays aria-hidden="true" /><strong>{plans.length}</strong><span>All plans</span></div>
+              <div><Clock3 aria-hidden="true" /><strong>{polls.length}</strong><span>Open polls</span></div>
+              <div><Users aria-hidden="true" /><strong>{upcoming.length}</strong><span>Coming up</span></div>
+              <Link href="/availability" className="v3-summary-action"><span>Make time for your people.</span><b>Update availability <ArrowRight aria-hidden="true" size={18}/></b></Link>
+            </div>
           )}
           {loading ? (
             <div className="friend-card mt-6 p-8 text-sm text-slate-400">
               Loading your plans…
             </div>
-          ) : plans.length === 0 ? (
+          ) : error ? null : plans.length === 0 ? (
             <section className="friend-card mx-auto mt-8 max-w-xl p-8 text-center sm:p-10">
               <CalendarDays aria-hidden="true" className="mx-auto h-9 w-9" />
               <h2 className="mt-4 text-xl font-bold text-white">
@@ -204,7 +172,7 @@ export default function Plans() {
               </Link>
             </section>
           ) : (
-            <div className="mt-8 space-y-8">
+            <div className="v3-dashboard-sections">
               <section>
                 <div className="mb-4 flex items-end justify-between gap-3">
                   <div>
@@ -218,7 +186,7 @@ export default function Plans() {
                   </span>
                 </div>
                 {upcoming.length ? (
-                  <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                  <div className="v3-plan-grid">
                     {upcoming.map((plan) => (
                       <PlanCard key={plan.id} plan={plan} />
                     ))}
@@ -242,7 +210,7 @@ export default function Plans() {
                   </span>
                 </div>
                 {polls.length ? (
-                  <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                  <div className="v3-plan-grid">
                     {polls.map((plan) => (
                       <PlanCard key={plan.id} plan={plan} />
                     ))}
@@ -269,7 +237,7 @@ export default function Plans() {
                       Past meetups and plans that are no longer active.
                     </p>
                   </div>
-                  <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                  <div className="v3-plan-grid">
                     {otherPlans.map((plan) => (
                       <PlanCard key={plan.id} plan={plan} />
                     ))}
