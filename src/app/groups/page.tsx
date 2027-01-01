@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Plus, Users } from "lucide-react";
+import { ArrowRight, Plus, Search, Users } from "lucide-react";
 import {
   FriendShell,
   FriendButton,
@@ -30,6 +30,8 @@ export default function Groups() {
   const [unauthenticated, setUnauthenticated] = useState(false);
   const [returnTo, setReturnTo] = useState("/groups");
   const [origin, setOrigin] = useState("");
+  const [query, setQuery] = useState("");
+  const filtered = groups.filter(g => [g.name, g.description || "", ...g.members.map(m => m.user.name)].some(v => v.toLowerCase().includes(query.trim().toLowerCase())));
 
   async function reload() {
     const response = await requestJSON<{ groups: Group[] }>("/api/friend/groups");
@@ -101,7 +103,7 @@ export default function Groups() {
     <FriendShell>
       <div className="pullup-page-heading">
         <div>
-          <p>05 / FRIEND GROUPS</p>
+          <p>Your circles</p>
           <h1>The gang.</h1>
           <span>Keep your regulars close and start the next plan faster.</span>
         </div>
@@ -135,8 +137,9 @@ export default function Groups() {
               Loading your groups…
             </div>
           ) : (
-            <div className="grid gap-5 lg:grid-cols-[1.4fr_0.8fr]">
-              <section className="space-y-3">
+            <div className="v32-workspace">
+              <section className="space-y-4">
+                <div className="v32-section-head"><h2>Your groups <span>{groups.length}</span></h2><label className="v31-plan-search"><Search size={17} aria-hidden="true"/><input type="search" aria-label="Search groups" placeholder="Find your crew…" value={query} onChange={event => setQuery(event.target.value)}/></label></div>
                 {groups.length === 0 ? (
                   <div className="friend-card p-8 text-center">
                     <Users aria-hidden="true" className="mx-auto h-9 w-9" />
@@ -147,12 +150,14 @@ export default function Groups() {
                       Create a group and invite the people you plan with.
                     </p>
                   </div>
-                ) : (
-                  groups.map((group) => (
+                ) : filtered.length === 0 ? <p className="v31-filter-empty">No matching groups.</p> : (
+                  filtered.map((group, index) => (
                     <article
-                      className="friend-card p-4 sm:p-5"
+                      className="v32-group-card"
                       key={group.id}
                     >
+                      <div className="v32-group-cover" data-color={index % 3}><div className="v32-group-identity"><Users size={25} aria-hidden="true"/><span>Private group</span></div><strong>{group.name.trim().slice(0, 1).toUpperCase()}</strong></div>
+                      <div className="v32-group-body">
                       <div className="flex flex-wrap items-start justify-between gap-4">
                         <div className="min-w-0">
                           <h2 className="break-words text-lg font-bold text-white">
@@ -164,20 +169,20 @@ export default function Groups() {
                           </p>
                         </div>
                         <div
-                          className="flex items-center -space-x-2"
+                          className="v32-avatar-stack"
                           aria-label={`${group.members.length} group members`}
                         >
                           {group.members.slice(0, 5).map((member) => (
                             <span
                               key={member.userId}
                               title={member.user.name}
-                              className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#FBFAF5] bg-[#E8EBE1] text-xs font-bold text-[#24382B]"
+                              className="v32-avatar"
                             >
                               {member.user.name.trim().charAt(0).toUpperCase()}
                             </span>
                           ))}
                           {group.members.length > 5 && (
-                            <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#FBFAF5] bg-[#24382B] text-[10px] font-semibold text-[#F5F4ED]">
+                            <span className="v32-avatar v32-avatar-more">
                               +{group.members.length - 5}
                             </span>
                           )}
@@ -188,9 +193,10 @@ export default function Groups() {
                           {group.description}
                         </p>
                       )}
+                      <details className="v32-member-list"><summary>View members</summary><ul>{group.members.map(member => <li key={member.userId}><span className="v32-avatar">{member.user.name.trim().charAt(0).toUpperCase()}</span>{member.user.name}</li>)}</ul></details>
                       <div className="mt-4 flex flex-wrap gap-2">
                         <CopyLink
-                          label="Assemble the council"
+                          label="Copy private invite"
                           url={`${origin}/groups?join=${group.id}&invite=${group.inviteToken}`}
                         />
                         <Link
@@ -201,11 +207,12 @@ export default function Groups() {
                           Plan with group
                         </Link>
                       </div>
+                      </div>
                     </article>
                   ))
                 )}
               </section>
-              <form onSubmit={create} className="friend-card h-fit space-y-4 p-5">
+              <form onSubmit={create} className="friend-card v32-create-card h-fit space-y-4 p-5">
                 <div>
                   <p className="friend-eyebrow">Create a circle</p>
                   <h2 className="mt-2 text-xl font-bold text-white">

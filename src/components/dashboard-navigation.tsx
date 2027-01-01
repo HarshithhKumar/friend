@@ -13,7 +13,7 @@ const links = [
   { href: "/groups", label: "Groups", icon: Users },
   { href: "/sports", label: "Sports", icon: Trophy },
   { href: "/discover", label: "Explore", icon: Compass },
-  { href: "/pro", label: "Expenses", icon: ReceiptIndianRupee },
+  { href: "/expenses", label: "Expenses", icon: ReceiptIndianRupee },
   { href: "/checklist", label: "Checklist", icon: CheckSquare },
   { href: "/account", label: "Account", icon: CircleUserRound },
 ];
@@ -38,7 +38,7 @@ export function DashboardNavigation({ user }: { user: SessionUser }) {
       </div>
       <nav className="v3-app-dock" aria-label="Main navigation">
         {links.map(({ href, label, icon: Icon }) => {
-          const active = pathname === href || pathname.startsWith(`${href}/`);
+          const active = pathname === href || pathname.startsWith(`${href}/`) || (href === "/discover" && (pathname === "/games" || pathname.startsWith("/games/")));
           return (
             <Link href={href} key={href} className="v3-dock-link" aria-current={active ? "page" : undefined}>
               <Icon aria-hidden="true" size={19} /><span>{label}</span>
