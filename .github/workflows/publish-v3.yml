@@ -1,0 +1,35 @@
+name: Publish approved PullUp 3.0 release
+on:
+  push:
+    branches: ['release/v3.0.0']
+    paths: ['.github/workflows/publish-v3.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'HarshithhKumar/friend' && github.ref == 'refs/heads/release/v3.0.0'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: HarshithhKumar/friend
+    steps:
+      - name: Publish exact approved commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          if gh release view v3.0.0 --repo "$GH_REPO" >/dev/null 2>&1; then
+            echo 'Release already exists; not modifying it.'
+            exit 0
+          fi
+          cat > /tmp/pullup-release.md <<'NOTES'
+          ## Make it out of the group chat
+          PullUp 3.0 consolidates the redesigned meetup experience: an interactive landing page, four-step planning studio, recurring availability, group rosters, sports attendance and waitlists, venue discovery, expenses, checklists, and polished light/dark themes.
+
+          **Validation:** TypeScript, ESLint, 29 unit tests, 57 local HTTP integration checks, migration regression, production build, GitHub CI and Vercel deployment passed. The production dependency audit reported zero vulnerabilities at release validation. Existing API contracts and database schema are preserved.
+
+          [Try the hosted test demo](https://pullip.vercel.app/) · [Read the documentation](https://github.com/HarshithhKumar/friend#readme)
+
+          This is an official UI release, not production-service certification. Use test data only until independent preview data, real-user hosted acceptance, backup/restore verification and provider configuration are complete. UPI transfers remain external and manually confirmed. Third-party notices are retained.
+          NOTES
+          gh release create v3.0.0 --repo "$GH_REPO" --target baf33fea38ddd1dae946cbd16284ba5b3a160bfa --title "PullUp 3.0 — Make it out of the group chat" --notes-file /tmp/pullup-release.md
