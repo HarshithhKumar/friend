@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { SessionUser } from "@/lib/auth";
 import { DashboardNavigation } from "./dashboard-navigation";
 import { PullUpLogo } from "./pullup-logo";
+import { PwaInstall } from "./pwa-install";
 import { ThemeToggle } from "./theme-toggle";
 
 export function Navbar({ user }: { user: SessionUser | null }) {
@@ -32,6 +33,7 @@ export function Footer() {
       <div className="v3-footer-inner">
         <Link href="/" className="v3-brand"><PullUpLogo size={32}/><span>pullup</span></Link>
         <p>Less planning. More showing up.</p>
+        <PwaInstall />
         <nav aria-label="Footer navigation">
           <Link href="/plans">Your plans</Link>
           <Link href="/help">Help</Link>
