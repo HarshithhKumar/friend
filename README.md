@@ -23,6 +23,25 @@ This release keeps the existing scheduling, group, venue, expense, settlement an
 
 The previous UI 2.0 remains available on its own branch. PullUp 3.0 includes the planning studio, groups and discovery improvements, and the final responsive and accessibility polish described below. The hosted instance remains a test-data demo pending full hosted acceptance and operational readiness.
 
+## See PullUp in action
+
+Screenshots captured from a local running application with fictional demo users (not production records).
+
+| Landing and interactive voting | Plan and expense ledger |
+| --- | --- |
+| ![PullUp landing](docs/media/01-landing.webp) | ![PullUp plan voting](docs/media/04-plan.webp) |
+| ![Interactive sample poll](docs/media/02-interactive-poll.webp) | ![Expense ledger](docs/media/05-expenses.webp) |
+
+[Dashboard](docs/media/03-dashboard.webp) · [Weekly availability](docs/media/06-availability.webp) · [Install screen](docs/media/07-install.webp) · [Offline fallback](docs/media/08-offline.webp) · [Mobile screenshot](docs/media/09-mobile.webp)
+
+**[Watch or download the 22-second screen walkthrough (MP4)](docs/media/pullup-demo.mp4).** It is a silent montage of actual rendered screens, not a mockup.
+
+### Install PullUp
+
+Use **Install PullUp** in the footer or Account preferences, or your browser’s install / Add to Home Screen menu. When offline, PullUp shows a generic reconnect screen; private routes and API data are not cached by the service worker. Plan changes and settlements require connectivity.
+
+The [launch checklist](docs/LAUNCH_CHECKLIST.md) covers isolated preview data, real-person acceptance, Maps setup, monitoring and backups. The GitHub Actions uptime check inspects health without writing data; structured server errors are sent to the hosting runtime log. Production backup/restore and device-level app installation still require owner verification.
+
 ## PullUp UI 2.0
 
 The redesigned landing page lets you try a group vote before you sign in. Responsive layouts carry the same design through sign-in, groups, availability, and plan creation. Light and dark themes are supported, and the landing page respects reduced-motion preferences.

@@ -10,6 +10,7 @@ import {
   RequestError,
 } from "@/components/friend-ui";
 import { PullupSkeleton } from "@/components/pullup-skeleton";
+import { PwaInstall } from "@/components/pwa-install";
 import { ThemeToggle } from "@/components/theme-toggle";
 type Profile = {
   id: string;
@@ -237,6 +238,7 @@ export default function Account() {
             </button>
           </div>
           <p className="text-xs text-slate-500">Motion: {reduceMotion ? "Reduced" : "Standard"}</p>
+          <div className="border-t border-[#24382B]/10 pt-5"><h3 className="text-xl font-bold mb-3">Take PullUp with you</h3><PwaInstall /></div>
         </aside>
         </div>
       )}
