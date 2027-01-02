@@ -513,3 +513,8 @@ html[data-motion="reduce"] .v33-chapters a { transition:none; }
 html[data-theme="light"] .v34-vote[aria-pressed="true"][data-choice="YES"] { color:#17492c; background:#e1f1e4; border-color:#588962; }
 html[data-theme="light"] .v34-vote[aria-pressed="true"][data-choice="MAYBE"] { color:#684100; background:#fff0c7; border-color:#9d792f; }
 html[data-theme="light"] .v34-vote[aria-pressed="true"][data-choice="NO"] { color:#7e2433; background:#ffe5e7; border-color:#b76c75; }
+
+/* Install controls stay in account/footer, not an intrusive modal. */
+.pullup-install { max-width: 24rem; }
+.pullup-install-help { display:flex; align-items:flex-start; gap:.5rem; margin-top:.75rem; font-size:.82rem; line-height:1.55; }
+@media (display-mode: standalone) { .pullup-install { display:none; } }

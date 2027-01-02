@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { PwaProvider } from "@/components/pwa-install";
 import { PullupRouteMotion } from "@/components/pullup-route-motion";
 import { Footer, Navbar } from "@/components/navbar";
 import { getSessionUser } from "@/lib/auth";
@@ -13,9 +14,10 @@ export const metadata: Metadata = {
     "Make it out of the group chat. Less yapping. More linking. Find a time, pick a place and bring everyone together.",
   manifest: "/manifest.json",
   applicationName: "pullup",
+  appleWebApp: { capable: true, title: "pullup", statusBarStyle: "default" },
   icons: {
     icon: "/pullup-mark.svg",
-    apple: "/pullup-mark.svg",
+    apple: "/icons/icon-192.png",
   },
 };
 export const viewport: Viewport = {
@@ -38,7 +40,7 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen">
-        <RootContent>{children}</RootContent>
+        <PwaProvider><RootContent>{children}</RootContent></PwaProvider>
       </body>
     </html>
   );

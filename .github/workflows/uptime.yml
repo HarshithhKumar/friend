@@ -1,0 +1,23 @@
+name: PullUp uptime check
+on:
+  schedule:
+    - cron: '23 2,8,14,20 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/uptime.yml']
+permissions:
+  contents: read
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify public health without writing data
+        shell: bash
+        run: |
+          set -euo pipefail
+          response=$(curl --fail --silent --show-error --retry 2 --retry-delay 3 --connect-timeout 10 --max-time 20 https://pullip.vercel.app/api/health)
+          jq -e '.status == "ok" and .database == "turso" and .auth.jwtConfigured == true' <<< "$response" >/dev/null
+          echo 'PullUp health check passed.'
+          curl --fail --silent --show-error --retry 2 --max-time 20 -o /dev/null https://pullip.vercel.app/
